@@ -151,6 +151,13 @@ td input{width:3.9rem;font:500 .95rem var(--mono);padding:6px;border:1px solid v
 .chip i.dash{width:18px;height:0;border-top:2px dashed currentColor;border-radius:0}
 .ln.ms{stroke:var(--ink-2);stroke-dasharray:6 4}
 .lab.sm{font-weight:500;font-size:11.5px;fill:var(--ink-2)}
+.glow{animation:glow 1.7s ease-out infinite}
+@keyframes glow{
+  0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--market) 75%,transparent),0 0 16px 3px color-mix(in srgb,var(--market) 60%,transparent)}
+  70%{box-shadow:0 0 0 16px transparent,0 0 26px 8px color-mix(in srgb,var(--market) 35%,transparent)}
+  100%{box-shadow:0 0 0 0 transparent,0 0 16px 3px color-mix(in srgb,var(--market) 60%,transparent)}
+}
+@media (prefers-reduced-motion:reduce){.glow{animation:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--market) 50%,transparent),0 0 18px 4px color-mix(in srgb,var(--market) 60%,transparent)}}
 </style>
 
 <div class="wrap" id="root" data-a="cp">
@@ -173,9 +180,9 @@ td input{width:3.9rem;font:500 .95rem var(--mono);padding:6px;border:1px solid v
       <div class="seg"><button type="button" class="chip" id="ms-toggle" aria-pressed="false"><i class="dash"></i>Compare with UK money supply</button></div>
     </div>
     <div class="controls">
-      <button class="act primary" id="btn-start" type="button">▶ Start</button>
+      <button class="act primary glow" id="btn-start" type="button">▶ Start</button>
       <button class="act" id="btn-skip" type="button" hidden>Skip to the end ⏩</button>
-      <button class="act primary" id="btn-next" type="button" hidden>Again ▸</button>
+      <button class="act primary glow" id="btn-next" type="button" hidden>Again ▸</button>
       <span class="meta" id="g-meta" aria-live="polite"></span>
     </div>
     <div class="rank" id="rank" hidden></div>
