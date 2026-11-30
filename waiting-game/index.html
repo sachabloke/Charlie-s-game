@@ -128,6 +128,13 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:flex;flex-direction:column
 .rank .tr span{display:block;border-radius:0 4px 4px 0;min-width:2px}
 .rank .v{font:500 .9rem/1 var(--mono);font-variant-numeric:tabular-nums;text-align:right}
 @media (max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:10px}}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.rank .lg{grid-column:1 / -1;font:500 .78rem/1.2 var(--mono);color:var(--ink-2);display:flex;gap:16px;flex-wrap:wrap}
+.rank .lg i{display:inline-block;width:14px;background:var(--ink);margin-right:6px;vertical-align:middle;border-radius:2px}
+.rank .lg i.a{height:9px} .rank .lg i.b{height:5px;opacity:.45}
+.rank .tr{flex-direction:column;gap:2px;height:auto}
+.rank .tr span{height:10px} .rank .tr span.po{height:5px;opacity:.45}
+.rank .v small{display:block;font-size:.78rem;color:var(--ink-2);margin-top:2px}
 </style>
 
 <div class="wrap" id="root" data-a="cp">
@@ -142,6 +149,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:flex;flex-direction:column
       <div><span class="k"><i class="key day"></i>Target · just hold world shares</span><b id="c-day">£10,000</b></div>
       <span class="badge" id="badge" role="status" hidden></span>
     </div>
+    <div class="seg" role="group" aria-label="What to count"><button type="button" class="chip" id="m-t" aria-pressed="true">With dividends, rent, interest</button><button type="button" class="chip" id="m-p" aria-pressed="false">Price only</button></div>
     <div class="plot" id="game-plot"><svg id="game-svg" role="img" aria-label="Every asset and your money over 20 hidden years"></svg></div>
     <div class="stack">
       <span class="k">Tap to move your money</span>
@@ -189,6 +197,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:flex;flex-direction:column
       <li>World shares are the stock markets of 16 rich countries, weighted by the size of each economy and converted into pounds. It leaves out markets that were wiped out, such as Russia in 1917 and China in 1949, and it is not the exact fund you would buy today.</li>
       <li>UK homes are a national average of house prices plus rent. You could not buy that average, and repairs and taxes are not counted, so homes look smoother than they were.</li>
       <li>UK bonds are British government bonds (gilts). Gold is the gold price in pounds.</li>
+      <li>Price only leaves out dividends, rent and interest. Gold and cash pay nothing, so they are the same either way, and savings without interest is just cash. Bond prices without interest are estimated by taking the yield off each year's return.</li>
       <li>Cash is money earning no interest, so its line is simply UK inflation eating it. Savings is cash earning the UK bank rate of the time.</li>
       <li>Moving your money is free and instant here. In real life it costs fees and tax, and you cannot sell a home overnight.</li>
       <li>Prices are yearly, from 1871 to 2020. Game rounds only use stretches where all six have records.</li>
@@ -200,7 +209,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:flex;flex-direction:column
 <div id="tip" hidden></div>
 
 <script>
-const DATA={"y0":1871,"m":{"UK":{"eq":[320,82,-51,78,65,26,56,105,335,132,167,-32,21,22,132,130,17,75,93,-26,42,42,-30,96,106,100,68,105,85,16,62,73,3,165,143,114,-109,150,138,9,41,30,-28,-56,34,-49,-232,-61,-15,-263,114,382,267,108,43,242,305,275,-74,-184,-231,261,294,-10,260,225,-188,26,123,62,-74,103,150,100,124,167,104,-242,376,85,240,-11,78,469,159,-14,-87,303,315,77,143,-121,118,28,17,-77,324,158,-11,-76,12,298,-64,-325,232,110,-174,81,-86,2,67,149,298,270,190,407,-101,172,334,-254,75,160,211,-18,180,61,200,204,241,3,-168,-253,167,98,184,78,68,-182,114,97,-80,90,216,83,72,226,100,25,98,77],"hs":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,100,107,94,41,138,14,-71,40,1,-57,-43,216,-68,124,141,5,-84,-16,-90,133,-68,32,46,-95,-182,111,264,149,90,144,204,-11,-48,-123,34,104,-36,47,16,68,76,-8,38,16,null,null,null,null,null,null,null,205,-80,99,13,36,-100,-1,10,49,106,39,57,65,105,122,72,99,78,90,53,77,76,58,31,71,287,285,-35,-111,-20,-38,118,193,87,-22,-15,107,85,80,141,169,242,180,-50,-53,-44,-8,47,25,1,89,104,103,171,129,203,206,164,61,48,81,-47,-94,50,-35,3,37,112,93,88,41,29,14,42],"bd":[31,-29,13,64,78,36,52,46,113,14,47,35,32,46,69,52,47,2,24,10,18,47,43,102,72,72,23,0,-70,-53,-21,19,-32,44,32,-11,-12,31,13,-22,1,-22,-9,48,-81,-325,-177,-75,-168,-197,274,348,109,81,0,37,98,62,-7,164,39,441,54,277,-38,-4,-122,-37,-18,-7,-2,-41,-38,29,117,74,-199,-65,-114,1,-172,-102,99,37,-145,-77,-98,138,4,-78,-108,197,15,-54,1,2,1,-61,-52,-29,160,-106,-166,-272,109,-15,266,-93,-65,34,-16,420,28,-5,143,89,142,30,28,12,102,151,198,-122,145,52,147,193,-54,89,17,88,7,52,63,-28,38,119,-36,66,133,10,-85,139,7,64,10,-3,39,48],"au":[9,-42,-48,58,-12,34,76,61,54,-27,14,-18,9,27,30,15,7,-11,-14,0,-6,-6,9,16,8,9,-13,0,-12,-48,-6,0,-4,2,-5,1,-11,-6,-6,-9,-1,-30,3,-6,-79,-155,-201,-180,27,85,37,15,63,12,-90,1,25,3,10,29,-75,611,76,108,25,-20,-30,-3,59,-25,-143,-67,-33,-26,-1,303,121,-234,131,-4,-33,-188,-43,-13,-59,-76,-63,-4,-5,-12,-33,-32,-25,-29,-45,-34,134,137,-194,-5,-4,509,545,470,-285,-9,-72,133,797,-43,-148,186,-75,-8,-232,151,-51,-141,45,-282,-80,98,139,-80,3,-150,-210,-11,-16,29,35,69,92,-10,268,59,221,348,226,227,143,-21,-322,22,-57,287,-31,27,125,217],"sv":[12,-8,13,69,49,22,31,56,64,-7,40,24,35,52,53,38,29,17,13,35,19,10,28,30,18,18,3,24,25,-14,26,30,30,29,22,40,32,18,18,22,28,6,48,32,-79,-109,-163,-151,-60,-80,144,193,92,41,38,54,68,45,62,54,82,42,27,7,-1,-1,-27,-10,-14,-135,-88,-57,-23,-17,-18,-25,-61,-67,-22,-33,-78,-76,-13,-5,-13,-2,9,16,28,41,18,0,15,13,16,20,35,29,23,5,-35,-16,0,-38,-102,-39,-63,10,15,0,10,30,44,48,64,68,58,58,76,67,31,45,26,31,36,33,46,52,37,50,35,26,22,31,24,23,31,7,-16,-27,-38,-24,-22,-11,4,-5,-22,-18,-11,-9],"cp":[-14,-45,-30,34,19,3,7,22,46,-29,11,-10,5,28,31,16,5,-7,-14,-2,-7,-4,7,20,10,3,-15,-3,-7,-49,-5,0,-4,2,-4,0,-12,-5,-5,-9,-1,-29,4,3,-111,-153,-201,-180,-92,-133,94,163,64,7,-3,8,25,3,9,29,45,27,21,0,-7,-7,-33,-16,-27,-144,-97,-66,-33,-26,-27,-30,-65,-71,-27,-38,-83,-96,-35,-22,-48,-49,-37,-28,-6,-8,-31,-40,-21,-31,-41,-38,-22,-38,-49,-61,-86,-67,-85,-136,-185,-135,-130,-70,-102,-132,-106,-75,-47,-41,-47,-32,-31,-36,-50,-65,-70,-41,-24,-19,-26,-23,-18,-15,-13,-8,-12,-12,-13,-13,-20,-23,-23,-35,-21,-32,-43,-28,-25,-14,0,-7,-26,-24,-18,-9]}}};
+const DATA={"y0":1871,"m":{"UK":{"eq":[320,82,-51,78,65,26,56,105,335,132,167,-32,21,22,132,130,17,75,93,-26,42,42,-30,96,106,100,67,106,85,17,62,74,3,166,143,114,-110,150,138,9,41,31,-28,-56,34,-49,-232,-60,-14,-262,119,392,270,109,42,244,308,280,-78,-186,-233,267,297,-16,270,224,-199,28,129,36,-72,106,152,102,128,167,97,-247,375,87,242,-10,79,472,162,-14,-86,304,315,77,143,-121,118,28,17,-77,324,158,-11,-76,12,298,-64,-325,232,110,-174,81,-86,2,67,149,298,270,190,407,-101,176,333,-253,76,161,211,-19,181,61,198,203,243,4,-168,-254,166,98,184,78,68,-182,114,97,-80,90,216,83,72,226,100,25,98,77],"hs":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,100,107,94,41,138,14,-71,40,1,-57,-43,216,-68,124,141,5,-84,-16,-90,133,-68,32,46,-95,-182,111,264,149,90,144,204,-11,-48,-123,34,104,-36,47,16,68,76,-8,38,16,null,null,null,null,null,null,null,205,-80,99,13,36,-100,-1,10,49,106,39,57,65,105,122,72,99,78,90,53,77,76,58,31,71,287,285,-35,-111,-20,-38,118,193,87,-22,-15,107,85,80,141,169,242,180,-50,-53,-44,-8,47,25,1,89,104,103,171,129,203,206,164,61,48,81,-47,-94,50,-35,3,37,112,93,88,41,29,14,42],"bd":[31,-29,13,64,78,36,52,46,113,14,47,35,32,46,69,52,47,2,24,10,18,47,43,102,72,72,23,0,-70,-53,-21,19,-32,44,32,-11,-12,31,13,-22,1,-22,-9,48,-81,-325,-177,-75,-168,-197,274,348,109,81,0,37,98,62,-7,164,39,441,54,277,-38,-4,-122,-37,-18,-7,-2,-41,-38,29,117,74,-199,-65,-114,1,-172,-102,99,37,-145,-77,-98,138,4,-78,-108,197,15,-54,1,2,1,-61,-52,-29,160,-106,-166,-272,109,-15,266,-93,-65,34,-16,420,28,-5,143,89,142,30,28,12,102,151,198,-122,145,52,147,193,-54,89,17,88,7,52,63,-28,38,119,-36,66,133,10,-85,139,7,64,10,-3,39,48],"au":[9,-42,-48,58,-12,34,76,61,54,-27,14,-18,9,27,30,15,7,-11,-14,0,-6,-6,9,16,8,9,-13,0,-12,-48,-6,0,-4,2,-5,1,-11,-6,-6,-9,-1,-30,3,-6,-79,-155,-201,-180,27,85,37,15,63,12,-90,1,25,3,10,29,-75,611,76,108,25,-20,-30,-3,59,-25,-143,-67,-33,-26,-1,303,121,-234,131,-4,-33,-188,-43,-13,-59,-76,-63,-4,-5,-12,-33,-32,-25,-29,-45,-34,134,137,-194,-5,-4,509,545,470,-285,-9,-72,133,797,-43,-148,186,-75,-8,-232,151,-51,-141,45,-282,-80,98,139,-80,3,-150,-210,-11,-16,29,35,69,92,-10,268,59,221,348,226,227,143,-21,-322,22,-57,287,-31,27,125,217],"sv":[12,-8,13,69,49,22,31,56,64,-7,40,24,35,52,53,38,29,17,13,35,19,10,28,30,18,18,3,24,25,-14,26,30,30,29,22,40,32,18,18,22,28,6,48,32,-79,-109,-163,-151,-60,-80,144,193,92,41,38,54,68,45,62,54,82,42,27,7,-1,-1,-27,-10,-14,-135,-88,-57,-23,-17,-18,-25,-61,-67,-22,-33,-78,-76,-13,-5,-13,-2,9,16,28,41,18,0,15,13,16,20,35,29,23,5,-35,-16,0,-38,-102,-39,-63,10,15,0,10,30,44,48,64,68,58,58,76,67,31,45,26,31,36,33,46,52,37,50,35,26,22,31,24,23,31,7,-16,-27,-38,-24,-22,-11,4,-5,-22,-18,-11,-9],"cp":[-14,-45,-30,34,19,3,7,22,46,-29,11,-10,5,28,31,16,5,-7,-14,-2,-7,-4,7,20,10,3,-15,-3,-7,-49,-5,0,-4,2,-4,0,-12,-5,-5,-9,-1,-29,4,3,-111,-153,-201,-180,-92,-133,94,163,64,7,-3,8,25,3,9,29,45,27,21,0,-7,-7,-33,-16,-27,-144,-97,-66,-33,-26,-27,-30,-65,-71,-27,-38,-83,-96,-35,-22,-48,-49,-37,-28,-6,-8,-31,-40,-21,-31,-41,-38,-22,-38,-49,-61,-86,-67,-85,-136,-185,-135,-130,-70,-102,-132,-106,-75,-47,-41,-47,-32,-31,-36,-50,-65,-70,-41,-24,-19,-26,-23,-18,-15,-13,-8,-12,-12,-13,-13,-20,-23,-23,-35,-21,-32,-43,-28,-25,-14,0,-7,-26,-24,-18,-9],"eqp":[250,24,-108,14,8,-30,4,52,281,86,118,-76,-26,-27,83,82,-27,29,46,-67,-4,-1,-73,51,63,54,29,64,46,-27,16,27,-39,122,99,60,-157,102,93,-36,-6,-17,-72,-106,-8,-99,-279,-121,-66,-314,56,329,208,56,-19,175,251,228,-119,-231,-284,193,245,-58,224,174,-240,-18,75,-15,-118,57,105,59,92,126,51,-281,310,27,180,-62,25,406,112,-57,-128,254,270,41,108,-152,81,-6,-19,-113,279,121,-44,-107,-22,260,-94,-357,181,69,-208,35,-127,-38,20,98,250,225,154,372,-124,142,298,-275,45,130,182,-42,155,38,176,184,225,-11,-182,-270,139,73,157,54,44,-208,81,71,-105,57,185,58,46,194,74,1,68,55],"hsp":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,59,67,57,6,104,-17,-103,5,-34,-93,-83,173,-104,82,104,-29,-118,-55,-131,91,-102,0,18,-121,-206,69,216,109,54,110,173,-39,-77,-155,-5,63,-76,3,-28,22,31,-50,-7,-28,null,null,null,null,null,null,null,168,-109,62,-23,0,-134,-45,-40,-3,50,-16,-3,2,42,60,22,49,30,45,9,32,31,15,-12,28,244,250,-62,-139,-53,-71,83,157,53,-56,-53,68,46,40,102,131,208,150,-76,-83,-78,-48,5,-19,-45,41,56,57,127,88,166,174,136,36,25,58,-69,-118,24,-61,-25,10,84,66,63,18,7,-8,19],"bdp":[-1,-60,-19,30,45,4,20,14,80,-16,16,7,2,17,41,23,19,-25,-2,-16,-9,20,16,75,46,49,3,-20,-90,-73,-46,-7,-58,16,4,-39,-40,1,-16,-51,-30,-52,-42,14,-112,-357,-211,-113,-208,-237,216,288,62,38,-44,-8,51,17,-52,117,-7,394,15,243,-69,-33,-150,-70,-51,-39,-33,-70,-67,-1,86,46,-224,-91,-145,-30,-204,-137,58,-3,-180,-117,-143,89,-46,-126,-161,138,-44,-108,-57,-60,-66,-126,-123,-113,75,-190,-250,-366,-14,-142,143,-207,-173,-64,-123,300,-84,-103,46,-8,51,-60,-58,-75,1,55,108,-197,66,-28,68,123,-109,41,-32,38,-42,4,16,-71,-3,75,-81,22,93,-27,-113,108,-24,40,-3,-15,24,39]}}};
 (function(){
 "use strict";
 const R=DATA.m,US={},Y0=DATA.y0,STAKE=10000;
@@ -212,7 +221,9 @@ const $=id=>document.getElementById(id);
 const money=v=>"£"+Math.round(v).toLocaleString("en-GB");
 const sgn=(v,d)=>(v<0?"−":"+")+Math.abs(v).toFixed(d)+"%";
 const yrs=n=>n+(n===1?" year":" years");
-const cur="UK";let ast="cp";
+const cur="UK";let ast="cp",mode="t";
+const PK={eq:"eqp",hs:"hsp",bd:"bdp",au:"au",sv:"cp",cp:"cp"};
+function withMode(m,f){const o=mode;mode=m;try{return f();}finally{mode=o;}}
 
 function grow(a,s,h){if(s<0||s+h>a.length)return null;let g=1;for(let i=s;i<s+h;i++){const v=a[i];if(v==null)return null;g*=1+v;}return g;}
 function quant(a,p){const i=(a.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo);}
@@ -266,10 +277,10 @@ function seriesFor(a,s,per){
 function makeRound(){
   let per,H,CTX,s,date,year;
   if(cur==="USA"){per=12;H=240;CTX=120;s=CTX+Math.floor(Math.random()*(1800-H-CTX+1));date=t=>MON[(s+t)%12]+" "+(1871+Math.floor((s+t)/12));year=t=>1871+Math.floor((s+t)/12);}
-  else{per=1;H=20;CTX=10;const x=R[cur],cand=[];for(let i=0;i+H<=x.eq.length;i++)if(AKEYS.every(a=>grow(x[a],i,H)!=null))cand.push(i);
+  else{per=1;H=20;CTX=10;const x=R[cur],cand=[];for(let i=0;i+H<=x.eq.length;i++)if(AKEYS.every(a=>grow(x[a],i,H)!=null&&grow(x[PK[a]],i,H)!=null))cand.push(i);
     s=cand[Math.floor(Math.random()*cand.length)];date=t=>String(Y0+s+t);year=t=>Y0+s+t;}
-  const A={};AKEYS.forEach(a=>{const o=seriesFor(a,s,per);if(o)A[a]=o;});
-  return{per,H,CTX,A,keys:AKEYS.filter(a=>A[a]),date,year};
+  const AT={},AP={};AKEYS.forEach(a=>{AT[a]=seriesFor(a,s,per);AP[a]=seriesFor(PK[a],s,per);});
+  return{per,H,CTX,AT,AP,get A(){return mode==="p"?this.AP:this.AT;},keys:AKEYS,date,year};
 }
 function lv(a,t){const o=G.D.A[a],i=t+o.c,lo=Math.floor(i),hi=Math.min(o.L.length-1,lo+1),w=i-lo;return o.L[lo]*(1-w)+o.L[hi]*w;}
 const val=(a,t)=>STAKE*lv(a,t)/G.D.A[a].L[G.D.A[a].c];
@@ -339,15 +350,28 @@ function finish(){
   const you=G.end,tgt=val("eq",D.H),same=G.segs.length===1&&G.segs[0].a==="eq",win=!same&&you>tgt*(1+1e-9),diff=you-tgt;
   if(same)score.t++;else if(win)score.w++;else score.l++;score.you+=you;score.tgt+=tgt;
   try{localStorage.setItem("waiting-game-score5",JSON.stringify(score));}catch(e){}
+  showResult();$("btn-skip").hidden=true;$("btn-next").hidden=false;$("you-state").textContent="final";showTally();
+}
+function showResult(){
+  const D=G.D,you=youPath(D.H).end,tgt=val("eq",D.H),same=G.segs.length===1&&G.segs[0].a==="eq",win=!same&&you>tgt*(1+1e-9),diff=you-tgt;
   const b=$("badge");b.hidden=false;b.className="badge"+(win?" win":"");
   b.textContent=same?"= same":(win?"✓ +":"✗ −")+money(Math.abs(diff));
   b.setAttribute("aria-label",same?"Same as holding world shares":"You finished "+money(Math.abs(diff))+(win?" ahead of":" behind")+" just holding world shares");
-  $("g-meta").textContent=`${D.date(0)} → ${D.date(D.H)}`;
-  const rows=D.keys.map(a=>({n:AS[a],v:val(a,D.H),c:COL[a]}));rows.push({n:"You",v:you,c:"var(--ink)",me:1});rows.sort((p,q)=>q.v-p.v);
-  const top=rows[0].v;
-  $("rank").innerHTML=rows.map(r=>`<span class="nm${r.me?" me":""}">${r.n}</span><span class="tr"><span style="width:${Math.max(.5,r.v/top*100)}%;background:${r.c}"></span></span><span class="v">${money(r.v)}</span>`).join("");
-  $("rank").hidden=false;$("btn-skip").hidden=true;$("btn-next").hidden=false;$("you-state").textContent="final";showTally();
+  const both=f=>({t:withMode("t",f),p:withMode("p",f)});
+  const rows=AKEYS.map(a=>Object.assign({n:AS[a],c:COL[a]},both(()=>val(a,D.H))));
+  rows.push(Object.assign({n:"You",c:"var(--ink)",me:1},both(()=>youPath(D.H).end)));
+  const k=mode==="p"?"p":"t";rows.sort((x,y)=>y[k]-x[k]);
+  const top=Math.max.apply(null,rows.map(r=>Math.max(r.t,r.p)));
+  $("rank").innerHTML=`<span class="lg"><span><i class="a"></i>with dividends, rent, interest</span><span><i class="b"></i>price only</span></span>`+rows.map(r=>`<span class="nm${r.me?" me":""}">${r.n}</span><span class="tr"><span style="width:${Math.max(.5,r.t/top*100)}%;background:${r.c}"></span><span class="po" style="width:${Math.max(.5,r.p/top*100)}%;background:${r.c}"></span></span><span class="v">${money(r.t)}<small>${money(r.p)}</small></span>`).join("");
+  $("rank").hidden=false;$("g-meta").textContent=`${D.date(0)} → ${D.date(D.H)}`;
 }
+function setMode(m){
+  mode=m;$("m-t").setAttribute("aria-pressed",String(m==="t"));$("m-p").setAttribute("aria-pressed",String(m==="p"));G.ymax=0;
+  if(G.phase!=="run"){drawGame(true);counters();}
+  if(G.phase==="done")showResult();
+  drawDial();
+}
+$("m-t").addEventListener("click",()=>setMode("t"));$("m-p").addEventListener("click",()=>setMode("p"));
 function showTally(){
   const s=score,n=s.w+s.l+s.t;
   $("tally").innerHTML=n?`<span><b>Beat world shares</b>✓ ${s.w} · ✗ ${s.l} · = ${s.t}</span><span><b>You</b>${money(s.you)}</span><span><b>World shares</b>${money(s.tgt)}</span><button type="button" class="mini" id="btn-reset" aria-label="Reset score">↺</button>`:`<span><b>Beat world shares</b>✓ 0 · ✗ 0</span>`;
@@ -368,7 +392,7 @@ $("btn-next").addEventListener("click",newRound);
 /* ---------- the time dial ---------- */
 let dialRes=[],dialGeom=null,dialHover=-1;
 function drawDial(){
-  const h=+$("hold").value;dialRes=holds(R[cur][ast],h);
+  const h=+$("hold").value;dialRes=holds(R[cur][mode==="p"?PK[ast]:ast],h);$("hold-asset").textContent=LOW[ast]+(mode==="p"?" (price only)":"");
   $("o-hold").textContent=yrs(h);$("yy-g").setAttribute("transform","rotate("+(h-1)*9+" 50 50)");
   const gs=dialRes.map(d=>d.g).sort((a,b)=>a-b),n=gs.length;let lost=0;gs.forEach(g=>{if(g<1)lost++;});
   $("d-loss").textContent=n?lost+" of "+n+(lost===0?" ✓":""):"no data";
