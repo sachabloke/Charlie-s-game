@@ -181,10 +181,12 @@ td input{width:3.9rem;font:500 .95rem var(--mono);padding:6px;border:1px solid v
     </div>
     <div class="controls">
       <button class="act primary glow" id="btn-start" type="button">▶ Start</button>
+      <button class="act" id="btn-pause" type="button" hidden>⏸ Pause</button>
       <button class="act" id="btn-skip" type="button" hidden>Skip to the end ⏩</button>
       <button class="act primary glow" id="btn-next" type="button" hidden>Again ▸</button>
       <span class="meta" id="g-meta" aria-live="polite"></span>
     </div>
+    <div class="seg" id="speed" role="group" aria-label="Clock speed" style="align-items:center"><span class="k">Clock</span><button type="button" class="chip" data-s="0.35" aria-pressed="false">Slow</button><button type="button" class="chip" data-s="0.8" aria-pressed="true">Normal</button><button type="button" class="chip" data-s="1.8" aria-pressed="false">Fast</button></div>
     <div class="rank" id="rank" hidden></div>
     <div class="tally" id="tally"></div>
   </section>
@@ -321,6 +323,9 @@ let score={w:0,l:0,t:0,you:0,tgt:0};
 try{const s=JSON.parse(localStorage.getItem("waiting-game-score5"));if(s&&typeof s.w==="number")score=s;}catch(e){}
 const G={phase:"ready",s:0,cur:0,segs:[],ymax:0,last:0,raf:0,hover:null,fast:false,L:null,geom:null};
 const gsvg=$("game-svg");
+const SPEEDS=[.35,.8,1.8];let speed=.8;
+try{const v=parseFloat(localStorage.getItem("waiting-game-speed"));if(SPEEDS.indexOf(v)>=0)speed=v;}catch(e){}
+const live=()=>G.phase==="run"&&!G.paused;
 function buildLevels(){
   const s=G.s;G.L={};
   MODES.forEach(m=>{G.L[m]={};AKEYS.forEach(a=>{let c=0;while(c<CTX&&s-c-1>=0&&eff(m,a,s-c-1)!=null)c++;const L=[1];for(let u=s-c;u<s+H;u++)L.push(L[L.length-1]*(1+eff(m,a,u)));G.L[m][a]={L,c};});});
@@ -351,7 +356,7 @@ const date=t=>String(Y0+G.s+t);
 function newRound(){
   cancelAnimationFrame(G.raf);hideTip();
   G.s=CAND[Math.floor(Math.random()*CAND.length)];buildLevels();
-  G.cur=0;G.segs=[{t:0,a:ast}];G.ymax=0;G.last=0;G.hover=null;G.fast=false;G.phase="ready";
+  G.cur=0;G.segs=[{t:0,a:ast}];G.ymax=0;G.last=0;G.hover=null;G.fast=false;G.phase="ready";setPaused(false);$("btn-pause").hidden=true;
   $("badge").hidden=true;$("rank").hidden=true;$("btn-next").hidden=true;$("btn-skip").hidden=true;$("btn-start").hidden=false;
   $("g-meta").textContent="";
   paintHold();drawGame(true);counters();showTally();
@@ -360,7 +365,7 @@ function moveTo(a){
   ast=a;
   if(G.phase==="ready")G.segs[0].a=a;
   else if(G.phase==="run"){const t=Math.ceil(G.cur),last=G.segs[G.segs.length-1];if(t<H){if(last.t===t)last.a=a;else if(last.a!==a)G.segs.push({t,a});}}
-  hi=a;paintHi();paintHold();counters();if(G.phase!=="run")drawGame(true);
+  hi=a;paintHi();paintHold();counters();if(!live())drawGame(true);
 }
 function drawGame(snap){
   const W=widthOf("game-plot"),small=W<520,Hh=small?300:380;
@@ -407,13 +412,13 @@ function counters(){
 }
 function tick(ts){
   if(!G.last)G.last=ts;const dt=Math.min(.1,(ts-G.last)/1000);G.last=ts;
-  G.cur=Math.min(H,G.cur+dt*(G.fast?10:.8));
+  G.cur=Math.min(H,G.cur+dt*(G.fast?10:speed));
   drawGame(false);counters();
   if(G.cur>=H){finish();return;}
   G.raf=requestAnimationFrame(tick);
 }
 function startRun(){
-  if(G.phase!=="ready")return;G.phase="run";$("btn-start").hidden=true;$("btn-skip").hidden=false;
+  if(G.phase!=="ready")return;G.phase="run";$("btn-start").hidden=true;$("btn-skip").hidden=false;$("btn-pause").hidden=false;
   G.last=0;G.raf=requestAnimationFrame(tick);
 }
 function finish(){
@@ -421,7 +426,7 @@ function finish(){
   const you=youAt(H),tgt=val("eq",H),same=G.segs.length===1&&G.segs[0].a==="eq",win=!same&&you>tgt*(1+1e-9);
   if(same)score.t++;else if(win)score.w++;else score.l++;score.you+=you;score.tgt+=tgt;
   try{localStorage.setItem("waiting-game-score5",JSON.stringify(score));}catch(e){}
-  showResult();$("btn-skip").hidden=true;$("btn-next").hidden=false;$("you-state").textContent="final";showTally();
+  showResult();$("btn-skip").hidden=true;$("btn-pause").hidden=true;$("btn-next").hidden=false;$("you-state").textContent="final";showTally();
 }
 function showResult(){
   const you=youAt(H),tgt=val("eq",H),same=G.segs.length===1&&G.segs[0].a==="eq",win=!same&&you>tgt*(1+1e-9),diff=you-tgt;
@@ -439,7 +444,7 @@ function showResult(){
   $("rank").hidden=false;$("g-meta").textContent=`${date(0)} → ${date(H)}`;
 }
 function refresh(){
-  G.ymax=0;if(G.phase!=="run")drawGame(true);counters();if(G.phase==="done")showResult();drawDial();
+  G.ymax=0;if(!live())drawGame(true);counters();if(G.phase==="done")showResult();drawDial();
 }
 function setMode(m){
   mode=m;MODES.forEach(k=>$("m-"+k).setAttribute("aria-pressed",String(k===m)));refresh();
@@ -467,14 +472,24 @@ function nearestLine(e){
   if(t<=G.cur+.6)AKEYS.forEach(a=>{const cc=ctxOf(a);if(t<-cc-.6)return;const tt=Math.max(-cc,Math.min(G.cur,t)),d=Math.abs(g.m.t+g.ph-val(a,tt)/G.ymax*g.ph-py);if(d<bd){bd=d;best=a;}});
   return best;
 }
-function setHov(a){if(a===hov)return;hov=a;paintHi();if(G.phase!=="run")drawGame(true);}
-gsvg.addEventListener("click",e=>{const best=nearestLine(e);hi=best&&best!==hi?best:null;paintHi();if(G.phase!=="run")drawGame(true);});
+function setHov(a){if(a===hov)return;hov=a;paintHi();if(!live())drawGame(true);}
+gsvg.addEventListener("click",e=>{const best=nearestLine(e);hi=best&&best!==hi?best:null;paintHi();if(!live())drawGame(true);});
 gsvg.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")setHov(nearestLine(e));});
 gsvg.addEventListener("pointerleave",()=>setHov(null));
 $("tiles").addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const b=e.target.closest(".tile");setHov(b?b.dataset.a:null);});
 $("tiles").addEventListener("pointerleave",()=>setHov(null));
 $("btn-start").addEventListener("click",startRun);
-$("btn-skip").addEventListener("click",()=>{G.fast=true;});
+function setPaused(p){
+  G.paused=p;const b=$("btn-pause");b.textContent=p?"\u25B6 Resume":"\u23F8 Pause";b.classList.toggle("primary",p);b.classList.toggle("glow",p);
+}
+$("btn-pause").addEventListener("click",()=>{
+  if(G.phase!=="run")return;
+  if(G.paused){setPaused(false);G.last=0;G.raf=requestAnimationFrame(tick);}
+  else{setPaused(true);cancelAnimationFrame(G.raf);drawGame(true);}
+});
+$("btn-skip").addEventListener("click",()=>{G.fast=true;if(G.paused){setPaused(false);G.last=0;G.raf=requestAnimationFrame(tick);}});
+function paintSpeed(){document.querySelectorAll("#speed .chip").forEach(b=>b.setAttribute("aria-pressed",String(parseFloat(b.dataset.s)===speed)));}
+$("speed").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;speed=parseFloat(b.dataset.s);try{localStorage.setItem("waiting-game-speed",String(speed));}catch(err){}paintSpeed();});
 $("btn-next").addEventListener("click",newRound);
 
 /* ---------- the costs table ---------- */
@@ -517,7 +532,7 @@ $("hold").addEventListener("input",drawDial);
 
 function start(saved){
   if(saved&&saved.score&&typeof saved.score.w==="number")score=saved.score;
-  buildTiles();buildCosts();paintMs();MODES.forEach(k=>$("m-"+k).setAttribute("aria-pressed",String(k===mode)));newRound();
+  buildTiles();buildCosts();paintMs();paintSpeed();MODES.forEach(k=>$("m-"+k).setAttribute("aria-pressed",String(k===mode)));newRound();
   let lastW=0;
   new ResizeObserver(()=>{const w=$("game-plot").clientWidth;if(w===lastW)return;lastW=w;drawGame(true);drawDial();}).observe($("game-plot"));
 }
