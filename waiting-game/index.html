@@ -156,7 +156,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:flex;flex-direction:column
     <div class="seg" role="group" aria-label="What to count"><button type="button" class="chip" id="m-t" aria-pressed="true">With dividends, rent, interest</button><button type="button" class="chip" id="m-p" aria-pressed="false">Price only</button></div>
     <div class="plot" id="game-plot"><svg id="game-svg" role="img" aria-label="Every asset and your money over 20 hidden years"></svg></div>
     <div class="stack">
-      <span class="k">Tap a tile to move your money · tap a line to name it</span>
+      <span class="k">Point at a line or tile to highlight it · tap a tile to move your money</span>
       <div class="tiles" id="tiles" role="group" aria-label="Where your money is"></div>
     </div>
     <div class="controls">
@@ -225,7 +225,7 @@ const $=id=>document.getElementById(id);
 const money=v=>"£"+Math.round(v).toLocaleString("en-GB");
 const sgn=(v,d)=>(v<0?"−":"+")+Math.abs(v).toFixed(d)+"%";
 const yrs=n=>n+(n===1?" year":" years");
-const cur="UK";let ast="cp",mode="t",hi=null;
+const cur="UK";let ast="cp",mode="t",hi=null,hov=null;
 const PK={eq:"eqp",hs:"hsp",bd:"bdp",au:"au",sv:"cp",cp:"cp"};
 function withMode(m,f){const o=mode;mode=m;try{return f();}finally{mode=o;}}
 
@@ -252,7 +252,7 @@ function buildPickers(){
   $("tiles").innerHTML=AKEYS.map(a=>`<button type="button" class="tile" data-a="${a}" style="--c:${COL[a]}" aria-pressed="false"><i style="background:${COL[a]}"></i><span>${AS[a]}</span><b id="v-${a}"></b></button>`).join("");
   $("tiles").addEventListener("click",e=>{const b=e.target.closest(".tile");if(b&&!b.disabled)moveTo(b.dataset.a);});
 }
-function paintHi(){document.querySelectorAll("#tiles .tile").forEach(b=>b.classList.toggle("hi",b.dataset.a===hi));}
+function paintHi(){document.querySelectorAll("#tiles .tile").forEach(b=>b.classList.toggle("hi",b.dataset.a===(hov||hi)));}
 function paintHold(){
   document.querySelectorAll("#tiles .tile").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.a===ast)));
   $("root").dataset.a=ast;$("hold-asset").textContent=LOW[ast];
@@ -323,8 +323,8 @@ function drawGame(snap){
   const hid=["−10","−5","0","+5","+10","+15","+20"];
   for(let i=0;i<7;i++){const t=(i-2)*5*D.per;o+=`<text class="t${i===2?" strong":""}" x="${x(t)}" y="${H-8}" text-anchor="${i===0?"start":i===6?"end":"middle"}">${done?D.year(t):hid[i]}</text>`;}
   o+=`<line class="ax" x1="${x(0)}" x2="${x(0)}" y1="${m.t}" y2="${m.t+ph}"/>`;
-  const order=D.keys.slice().reverse();if(hi){order.splice(order.indexOf(hi),1);order.push(hi);}
-  const hc=a=>hi?(a===hi?" on":" dim"):"";
+  const HI=hov||hi,order=D.keys.slice().reverse();if(HI){order.splice(order.indexOf(HI),1);order.push(HI);}
+  const hc=a=>HI?(a===HI?" on":" dim"):"";
   order.forEach(a=>{const oo=D.A[a];if(!oo.c)return;let d="";for(let t=-oo.c;t<=0;t++)d+=(t===-oo.c?"M":"L")+x(t).toFixed(1)+" "+y(val(a,t)).toFixed(1);o+=`<path class="ln past${hc(a)}" style="stroke:${COL[a]}" d="${d}"/>`;});
   if(c>0){
     order.forEach(a=>{let d="";for(let t=0;t<=fl;t++)d+=(t?"L":"M")+x(t).toFixed(1)+" "+y(val(a,t)).toFixed(1);if(c>fl)d+="L"+x(c).toFixed(1)+" "+y(val(a,c)).toFixed(1);o+=`<path class="ln${hc(a)}" style="stroke:${COL[a]}" d="${d}"/>`;});
@@ -333,9 +333,9 @@ function drawGame(snap){
     for(let i=1;i<G.segs.length;i++){const s=G.segs[i];if(s.t<=fl)o+=`<circle class="ring" style="fill:${COL[s.a]}" cx="${x(s.t)}" cy="${y(P.V[s.t])}" r="5"/>`;}
     o+=`<circle class="f-ink ring" cx="${x(c)}" cy="${y(P.end)}" r="5.5"/>`;
   }else o+=`<circle class="f-ink ring" cx="${x(0)}" cy="${y(STAKE)}" r="5.5"/>`;
-  if(hi){
-    const oo=D.A[hi],tl=c>0?c:-Math.min(oo.c,D.CTX/2),lx=x(tl),ly=Math.max(m.t+12,y(val(hi,tl))-10),right=lx>m.l+pw*.6;
-    o+=`<circle class="ring" style="fill:${COL[hi]}" cx="${lx}" cy="${y(val(hi,tl))}" r="5"/><text class="lab" x="${right?lx-9:lx+9}" y="${ly}" text-anchor="${right?"end":"start"}">${AS[hi]}${c>0?" "+money(val(hi,tl)):""}</text>`;
+  if(HI){
+    const oo=D.A[HI],tl=c>0?c:-Math.min(oo.c,D.CTX/2),lx=x(tl),ly=Math.max(m.t+12,y(val(HI,tl))-10),right=lx>m.l+pw*.6;
+    o+=`<circle class="ring" style="fill:${COL[HI]}" cx="${lx}" cy="${y(val(HI,tl))}" r="5"/><text class="lab" x="${right?lx-9:lx+9}" y="${ly}" text-anchor="${right?"end":"start"}">${AS[HI]}${c>0?" "+money(val(HI,tl)):""}</text>`;
   }
   if(done&&G.hover!==null)o+=`<line class="ax ink" x1="${x(G.hover)}" x2="${x(G.hover)}" y1="${m.t}" y2="${m.t+ph}"/>`;
   gsvg.innerHTML=o;sizeSvg(gsvg,W,H);G.geom={m,pw,ph};G.end=P.end;
@@ -395,13 +395,19 @@ gsvg.addEventListener("pointermove",e=>{
   showTip(D.date(t)+"<br>"+rows.map(r=>`<b>${r.n}</b> ${money(r.v)}`).join("<br>"),e.clientX,e.clientY);
 });
 gsvg.addEventListener("pointerleave",()=>{hideTip();if(G.phase==="done"){G.hover=null;drawGame(true);}});
-gsvg.addEventListener("click",e=>{
-  if(!G.geom)return;
+function nearestLine(e){
+  if(!G.geom)return null;
   const D=G.D,g=G.geom,r=gsvg.getBoundingClientRect(),k=gsvg.viewBox.baseVal.width/r.width,px=(e.clientX-r.left)*k,py=(e.clientY-r.top)*k;
   const t=(px-g.m.l)/g.pw*(D.CTX+D.H)-D.CTX;let best=null,bd=28;
   if(t<=G.cur+.6)D.keys.forEach(a=>{const o=D.A[a];if(t<-o.c-.6)return;const tt=Math.max(-o.c,Math.min(G.cur,t)),d=Math.abs(g.m.t+g.ph-val(a,tt)/G.ymax*g.ph-py);if(d<bd){bd=d;best=a;}});
-  hi=best&&best!==hi?best:null;paintHi();if(G.phase!=="run")drawGame(true);
-});
+  return best;
+}
+function setHov(a){if(a===hov)return;hov=a;paintHi();if(G.phase!=="run")drawGame(true);}
+gsvg.addEventListener("click",e=>{const best=nearestLine(e);hi=best&&best!==hi?best:null;paintHi();if(G.phase!=="run")drawGame(true);});
+gsvg.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")setHov(nearestLine(e));});
+gsvg.addEventListener("pointerleave",()=>setHov(null));
+$("tiles").addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const b=e.target.closest(".tile");setHov(b&&!b.disabled?b.dataset.a:null);});
+$("tiles").addEventListener("pointerleave",()=>setHov(null));
 $("btn-start").addEventListener("click",startRun);
 $("btn-skip").addEventListener("click",()=>{G.fast=true;});
 $("btn-next").addEventListener("click",newRound);
