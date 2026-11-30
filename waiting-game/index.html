@@ -133,7 +133,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:flex;flex-direction:column
 <div class="wrap" id="root" data-a="cp">
   <header class="stack">
     <h1>Move your money. Beat the shares.</h1>
-    <p class="sub">$10,000 · 20 years · dates hidden</p>
+    <p class="sub"><span id="stake-a">$10,000</span> · 20 years · dates hidden</p>
   </header>
 
   <div class="pick">
@@ -183,7 +183,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:flex;flex-direction:column
       <div><dt class="k">Typical</dt><dd id="d-med"></dd></div>
       <div><dt class="k">Best</dt><dd id="d-best"></dd></div>
     </dl>
-    <p class="small">One line per start year. Red lost money. Amounts are what $10,000 became. Tap an asset above to change it.</p>
+    <p class="small">One line per start year. Red lost money. Amounts are what <span id="stake-b">$10,000</span> became. Tap an asset above to change it.</p>
   </figure>
 
   <details>
@@ -214,7 +214,8 @@ const AS={eq:"Shares",hs:"Homes",bd:"Bonds",au:"Gold",sv:"Savings",cp:"Cash"},AK
 const COL={eq:"var(--market)",hs:"var(--home)",bd:"var(--bond)",au:"var(--gold)",sv:"var(--save)",cp:"var(--coin)"};
 const MAIN=["World","USA","UK","Japan","Germany","France"],MORE=Object.keys(R).filter(m=>MAIN.indexOf(m)<0).sort();
 const $=id=>document.getElementById(id);
-const money=v=>"$"+Math.round(v).toLocaleString("en-US");
+const SYM={UK:"£",Japan:"¥",Belgium:"€",Finland:"€",France:"€",Germany:"€",Italy:"€",Netherlands:"€",Portugal:"€",Spain:"€",Denmark:"kr ",Norway:"kr ",Sweden:"kr ",Switzerland:"Fr "};let sym="$";
+const money=v=>sym+Math.round(v).toLocaleString("en-US");
 const sgn=(v,d)=>(v<0?"−":"+")+Math.abs(v).toFixed(d)+"%";
 const yrs=n=>n+(n===1?" year":" years");
 let cur="World",ast="cp";
@@ -236,7 +237,7 @@ function sizeSvg(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttr
 function svgX(svg,e){const r=svg.getBoundingClientRect();return(e.clientX-r.left)*(svg.viewBox.baseVal.width/r.width);}
 function niceStep(raw){const p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*p;}
 const widthOf=id=>Math.max(280,$(id).clientWidth);
-const kfmt=v=>v>=1e6?"$"+(v/1e6)+"m":v>=1000?"$"+(v/1000)+"k":"$"+v;
+const kfmt=v=>v>=1e6?sym+(v/1e6)+"m":v>=1000?sym+(v/1000)+"k":sym+v;
 
 /* ---------- pickers ---------- */
 function buildPickers(){
@@ -248,7 +249,7 @@ function buildPickers(){
   $("tiles").addEventListener("click",e=>{const b=e.target.closest(".tile");if(b&&!b.disabled)moveTo(b.dataset.a);});
 }
 function setMarket(m){
-  cur=m;try{localStorage.setItem("waiting-game-market",m);}catch(e){}
+  cur=m;sym=SYM[m]||"$";$("stake-a").textContent=$("stake-b").textContent=money(STAKE);try{localStorage.setItem("waiting-game-market",m);}catch(e){}
   document.querySelectorAll("#chips .chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)));
   const sel=$("mk-more"),inMore=MORE.indexOf(m)>=0;sel.value=inMore?m:"";sel.classList.toggle("on",inMore);
   newRound();
@@ -401,7 +402,7 @@ $("dial-svg").addEventListener("pointermove",e=>{
   const g=dialGeom,v=(svgX($("dial-svg"),e)-g.m.l)/g.pw*(g.hi-g.lo)+g.lo;let bi=0,bd=1e9;
   dialRes.forEach((d,i)=>{const dd=Math.abs(Math.max(g.lo,Math.min(g.hi,d.a))-v);if(dd<bd){bd=dd;bi=i;}});
   const d=dialRes[bi],h=+$("hold").value;if(bi!==dialHover){dialHover=bi;drawDial();}
-  showTip(`${d.y} → ${d.y+h}<br><b>A year</b> ${sgn(d.a,1)}<br><b>$10,000 became</b> ${money(STAKE*d.g)}`,e.clientX,e.clientY);
+  showTip(`${d.y} → ${d.y+h}<br><b>A year</b> ${sgn(d.a,1)}<br><b>${money(STAKE)} became</b> ${money(STAKE*d.g)}`,e.clientX,e.clientY);
 });
 $("dial-svg").addEventListener("pointerleave",()=>{hideTip();dialHover=-1;drawDial();});
 $("hold").addEventListener("input",drawDial);
