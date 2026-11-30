@@ -151,13 +151,23 @@ td input{width:3.9rem;font:500 .95rem var(--mono);padding:6px;border:1px solid v
 .chip i.dash{width:18px;height:0;border-top:2px dashed currentColor;border-radius:0}
 .ln.ms{stroke:var(--ink-2);stroke-dasharray:6 4}
 .lab.sm{font-weight:500;font-size:11.5px;fill:var(--ink-2)}
-.glow{animation:glow 1.7s ease-out infinite}
-@keyframes glow{
-  0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--market) 75%,transparent),0 0 16px 3px color-mix(in srgb,var(--market) 60%,transparent)}
-  70%{box-shadow:0 0 0 16px transparent,0 0 26px 8px color-mix(in srgb,var(--market) 35%,transparent)}
-  100%{box-shadow:0 0 0 0 transparent,0 0 16px 3px color-mix(in srgb,var(--market) 60%,transparent)}
+.glow{animation:glowburst 1.6s ease-out 1,glowsoft 2.6s ease-in-out 1.6s infinite}
+.glowonce{animation:glowburst 1.8s ease-out 1}
+.glowtext{animation:textburst 2.2s ease-out 1}
+@keyframes glowburst{
+  0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--market) 95%,transparent),0 0 38px 14px color-mix(in srgb,var(--market) 90%,transparent)}
+  100%{box-shadow:0 0 0 26px transparent,0 0 12px 2px color-mix(in srgb,var(--market) 40%,transparent)}
 }
-@media (prefers-reduced-motion:reduce){.glow{animation:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--market) 50%,transparent),0 0 18px 4px color-mix(in srgb,var(--market) 60%,transparent)}}
+@keyframes glowsoft{
+  0%,100%{box-shadow:0 0 10px 1px color-mix(in srgb,var(--market) 35%,transparent)}
+  50%{box-shadow:0 0 18px 4px color-mix(in srgb,var(--market) 55%,transparent)}
+}
+@keyframes textburst{
+  0%{color:var(--ink);text-shadow:0 0 16px var(--market),0 0 6px var(--market)}
+  60%{color:var(--ink);text-shadow:0 0 8px color-mix(in srgb,var(--market) 60%,transparent)}
+  100%{text-shadow:0 0 0 transparent}
+}
+@media (prefers-reduced-motion:reduce){.glow{animation:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--market) 50%,transparent),0 0 18px 4px color-mix(in srgb,var(--market) 60%,transparent)}.glowonce,.glowtext{animation:none}}
 </style>
 
 <div class="wrap" id="root" data-a="cp">
@@ -175,13 +185,13 @@ td input{width:3.9rem;font:500 .95rem var(--mono);padding:6px;border:1px solid v
     <div class="seg" role="group" aria-label="What to count"><button type="button" class="chip" id="m-p" aria-pressed="false">Price only</button><button type="button" class="chip" id="m-t" aria-pressed="false">+ dividends, rent, interest</button><button type="button" class="chip" id="m-r" aria-pressed="true">After costs and tax</button></div>
     <div class="plot" id="game-plot"><svg id="game-svg" role="img" aria-label="Every asset and your money over 20 hidden years"></svg></div>
     <div class="stack">
-      <span class="k">Point at a line or tile to highlight it · tap a tile to move your money</span>
+      <span class="k" id="hint">Point at a line or tile to highlight it · tap a tile to move your money</span>
       <div class="tiles" id="tiles" role="group" aria-label="Where your money is"></div>
       <div class="seg"><button type="button" class="chip" id="ms-toggle" aria-pressed="false"><i class="dash"></i>Compare with UK money supply</button></div>
     </div>
     <div class="controls">
       <button class="act primary glow" id="btn-start" type="button">▶ Start</button>
-      <button class="act" id="btn-pause" type="button" hidden>⏸ Pause</button>
+      <button class="act glow" id="btn-pause" type="button" hidden>⏸ Pause</button>
       <button class="act" id="btn-skip" type="button" hidden>Skip to the end ⏩</button>
       <button class="act primary glow" id="btn-next" type="button" hidden>Again ▸</button>
       <span class="meta" id="g-meta" aria-live="polite"></span>
@@ -326,6 +336,8 @@ const gsvg=$("game-svg");
 const SPEEDS=[.35,.8,1.8];let speed=.8;
 try{const v=parseFloat(localStorage.getItem("waiting-game-speed"));if(SPEEDS.indexOf(v)>=0)speed=v;}catch(e){}
 const live=()=>G.phase==="run"&&!G.paused;
+/* restart an attention glow: strong at first, then it settles */
+function burst(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}
 function buildLevels(){
   const s=G.s;G.L={};
   MODES.forEach(m=>{G.L[m]={};AKEYS.forEach(a=>{let c=0;while(c<CTX&&s-c-1>=0&&eff(m,a,s-c-1)!=null)c++;const L=[1];for(let u=s-c;u<s+H;u++)L.push(L[L.length-1]*(1+eff(m,a,u)));G.L[m][a]={L,c};});});
@@ -418,7 +430,7 @@ function tick(ts){
   G.raf=requestAnimationFrame(tick);
 }
 function startRun(){
-  if(G.phase!=="ready")return;G.phase="run";$("btn-start").hidden=true;$("btn-skip").hidden=false;$("btn-pause").hidden=false;
+  if(G.phase!=="ready")return;G.phase="run";$("btn-start").hidden=true;$("btn-skip").hidden=false;$("btn-pause").hidden=false;burst($("hint"),"glowtext");
   G.last=0;G.raf=requestAnimationFrame(tick);
 }
 function finish(){
@@ -426,7 +438,7 @@ function finish(){
   const you=youAt(H),tgt=val("eq",H),same=G.segs.length===1&&G.segs[0].a==="eq",win=!same&&you>tgt*(1+1e-9);
   if(same)score.t++;else if(win)score.w++;else score.l++;score.you+=you;score.tgt+=tgt;
   try{localStorage.setItem("waiting-game-score5",JSON.stringify(score));}catch(e){}
-  showResult();$("btn-skip").hidden=true;$("btn-pause").hidden=true;$("btn-next").hidden=false;$("you-state").textContent="final";showTally();
+  showResult();burst($("badge"),"glowonce");$("btn-skip").hidden=true;$("btn-pause").hidden=true;$("btn-next").hidden=false;$("you-state").textContent="final";showTally();
 }
 function showResult(){
   const you=youAt(H),tgt=val("eq",H),same=G.segs.length===1&&G.segs[0].a==="eq",win=!same&&you>tgt*(1+1e-9),diff=you-tgt;
@@ -480,7 +492,7 @@ $("tiles").addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;
 $("tiles").addEventListener("pointerleave",()=>setHov(null));
 $("btn-start").addEventListener("click",startRun);
 function setPaused(p){
-  G.paused=p;const b=$("btn-pause");b.textContent=p?"\u25B6 Resume":"\u23F8 Pause";b.classList.toggle("primary",p);b.classList.toggle("glow",p);
+  G.paused=p;const b=$("btn-pause");b.textContent=p?"\u25B6 Resume":"\u23F8 Pause";b.classList.toggle("primary",p);if(G.phase==="run")burst(b,"glow");
 }
 $("btn-pause").addEventListener("click",()=>{
   if(G.phase!=="run")return;
