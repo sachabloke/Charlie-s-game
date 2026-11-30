@@ -139,6 +139,15 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:flex;flex-direction:column
 .lab{font:600 12.5px var(--body);fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
 .tile.hi{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--c)}
 #game-svg{cursor:pointer}
+.rank .tr span.in{height:6px;opacity:.6} .rank .tr span.po{height:4px;opacity:.3}
+.rank .lg i.b{height:6px;opacity:.6} .rank .lg i.c{height:4px;opacity:.3}
+.costs p{margin:10px 0;max-width:68ch}
+.tablebox{overflow-x:auto}
+table{border-collapse:collapse;font-size:.9rem;color:var(--ink)}
+th,td{padding:5px 10px 5px 0;text-align:left;white-space:nowrap}
+th{font:500 .68rem/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+td:first-child,th:first-child{position:sticky;left:0;background:var(--page);padding-right:12px;font-weight:500}
+td input{width:3.9rem;font:500 .95rem var(--mono);padding:6px;border:1px solid var(--axis);border-radius:6px;background:var(--surface);color:var(--ink)}
 </style>
 
 <div class="wrap" id="root" data-a="cp">
@@ -153,7 +162,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:flex;flex-direction:column
       <div><span class="k"><i class="key day"></i>Target · just hold world shares</span><b id="c-day">£10,000</b></div>
       <span class="badge" id="badge" role="status" hidden></span>
     </div>
-    <div class="seg" role="group" aria-label="What to count"><button type="button" class="chip" id="m-t" aria-pressed="true">With dividends, rent, interest</button><button type="button" class="chip" id="m-p" aria-pressed="false">Price only</button></div>
+    <div class="seg" role="group" aria-label="What to count"><button type="button" class="chip" id="m-p" aria-pressed="false">Price only</button><button type="button" class="chip" id="m-t" aria-pressed="false">+ dividends, rent, interest</button><button type="button" class="chip" id="m-r" aria-pressed="true">After costs and tax</button></div>
     <div class="plot" id="game-plot"><svg id="game-svg" role="img" aria-label="Every asset and your money over 20 hidden years"></svg></div>
     <div class="stack">
       <span class="k">Point at a line or tile to highlight it · tap a tile to move your money</span>
@@ -168,6 +177,13 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:flex;flex-direction:column
     <div class="rank" id="rank" hidden></div>
     <div class="tally" id="tally"></div>
   </section>
+
+  <details class="costs">
+    <summary>Costs and tax used (change them)</summary>
+    <p class="small">Only the "After costs and tax" view uses these. They are rough figures for a UK investor today: shares, bonds, gold and savings held tax-free in an ISA or pension, and homes as a buy-to-let. Change any number and the chart updates.</p>
+    <div class="tablebox"><table id="cost-table"></table></div>
+    <button type="button" class="mini" id="cost-reset" style="margin:10px 0 0">Reset to my starting figures</button>
+  </details>
 
   <figure>
     <div class="dialhead">
@@ -197,16 +213,16 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:flex;flex-direction:column
   <details>
     <summary>About the data</summary>
     <ul>
-      <li>Everything is in pounds and in buying power: UK inflation is taken out, and income (dividends, interest, rent) is reinvested. No fees or taxes.</li>
-      <li>World shares are the stock markets of 16 rich countries, weighted by the size of each economy and converted into pounds. It leaves out markets that were wiped out, such as Russia in 1917 and China in 1949, and it is not the exact fund you would buy today.</li>
-      <li>US shares are the American stock market converted into pounds.</li>
-      <li>UK homes are a national average of house prices plus rent. You could not buy that average, and repairs and taxes are not counted, so homes look smoother than they were.</li>
-      <li>UK bonds are British government bonds (gilts). Gold is the gold price in pounds.</li>
-      <li>Price only leaves out dividends, rent and interest. Gold and cash pay nothing, so they are the same either way, and savings without interest is just cash. Bond prices without interest are estimated by taking the yield off each year's return.</li>
+      <li>Everything is in pounds and in buying power: UK inflation is taken out.</li>
+      <li>Three views. Price only is just what the thing is worth. The second adds dividends, rent and interest, reinvested. The third then takes off running costs, buying and selling costs, and tax.</li>
+      <li>In the third view the buying and selling cost is charged each time you move into an asset, so its line starts below £10,000. Tax on gains is charged on the rise in pounds, inflation included, which is how UK tax works.</li>
+      <li>The costs and tax are today's rough figures applied to the whole of history. Real rates changed a great deal over 150 years and depend on your own situation, so treat that view as an illustration and change the numbers to suit.</li>
+      <li>World shares are the stock markets of 16 rich countries, weighted by the size of each economy and converted into pounds. It leaves out markets that were wiped out, such as Russia in 1917 and China in 1949, and it is not the exact fund you would buy today. US shares are the American market converted into pounds.</li>
+      <li>UK homes are a national average of house prices plus rent. You could not buy that average, so homes look smoother than they were.</li>
+      <li>UK bonds are British government bonds (gilts). Gold is the gold price in pounds. Bond prices without interest are estimated by taking the yield off each year's return.</li>
       <li>Cash is money earning no interest, so its line is simply UK inflation eating it. Savings is cash earning the UK bank rate of the time.</li>
-      <li>Moving your money is free and instant here. In real life it costs fees and tax, and you cannot sell a home overnight.</li>
-      <li>Prices are yearly, from 1871 to 2020. Game rounds only use stretches where all six have records.</li>
-      <li>The past is not a promise, and this is not financial advice.</li>
+      <li>Prices are yearly, from 1871 to 2020. Game rounds only use stretches where all seven have records.</li>
+      <li>The past is not a promise, and this is not financial or tax advice.</li>
       <li>Sources: Jordà-Schularick-Taylor Macrohistory Database (release 6); monthly gold prices from the datahub gold-prices set.</li>
     </ul>
   </details>
@@ -217,22 +233,48 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:flex;flex-direction:column
 const DATA={"y0":1871,"m":{"UK":{"eq":[320,82,-51,78,65,26,56,105,335,132,167,-32,21,22,132,130,17,75,93,-26,42,42,-30,96,106,100,67,106,85,17,62,74,3,166,143,114,-110,150,138,9,41,31,-28,-56,34,-49,-232,-60,-14,-262,119,392,270,109,42,244,308,280,-78,-186,-233,267,297,-16,270,224,-199,28,129,36,-72,106,152,102,128,167,97,-247,375,87,242,-10,79,472,162,-14,-86,304,315,77,143,-121,118,28,17,-77,324,158,-11,-76,12,298,-64,-325,232,110,-174,81,-86,2,67,149,298,270,190,407,-101,176,333,-253,76,161,211,-19,181,61,198,203,243,4,-168,-254,166,98,184,78,68,-182,114,97,-80,90,216,83,72,226,100,25,98,77],"hs":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,100,107,94,41,138,14,-71,40,1,-57,-43,216,-68,124,141,5,-84,-16,-90,133,-68,32,46,-95,-182,111,264,149,90,144,204,-11,-48,-123,34,104,-36,47,16,68,76,-8,38,16,null,null,null,null,null,null,null,205,-80,99,13,36,-100,-1,10,49,106,39,57,65,105,122,72,99,78,90,53,77,76,58,31,71,287,285,-35,-111,-20,-38,118,193,87,-22,-15,107,85,80,141,169,242,180,-50,-53,-44,-8,47,25,1,89,104,103,171,129,203,206,164,61,48,81,-47,-94,50,-35,3,37,112,93,88,41,29,14,42],"bd":[31,-29,13,64,78,36,52,46,113,14,47,35,32,46,69,52,47,2,24,10,18,47,43,102,72,72,23,0,-70,-53,-21,19,-32,44,32,-11,-12,31,13,-22,1,-22,-9,48,-81,-325,-177,-75,-168,-197,274,348,109,81,0,37,98,62,-7,164,39,441,54,277,-38,-4,-122,-37,-18,-7,-2,-41,-38,29,117,74,-199,-65,-114,1,-172,-102,99,37,-145,-77,-98,138,4,-78,-108,197,15,-54,1,2,1,-61,-52,-29,160,-106,-166,-272,109,-15,266,-93,-65,34,-16,420,28,-5,143,89,142,30,28,12,102,151,198,-122,145,52,147,193,-54,89,17,88,7,52,63,-28,38,119,-36,66,133,10,-85,139,7,64,10,-3,39,48],"au":[9,-42,-48,58,-12,34,76,61,54,-27,14,-18,9,27,30,15,7,-11,-14,0,-6,-6,9,16,8,9,-13,0,-12,-48,-6,0,-4,2,-5,1,-11,-6,-6,-9,-1,-30,3,-6,-79,-155,-201,-180,27,85,37,15,63,12,-90,1,25,3,10,29,-75,611,76,108,25,-20,-30,-3,59,-25,-143,-67,-33,-26,-1,303,121,-234,131,-4,-33,-188,-43,-13,-59,-76,-63,-4,-5,-12,-33,-32,-25,-29,-45,-34,134,137,-194,-5,-4,509,545,470,-285,-9,-72,133,797,-43,-148,186,-75,-8,-232,151,-51,-141,45,-282,-80,98,139,-80,3,-150,-210,-11,-16,29,35,69,92,-10,268,59,221,348,226,227,143,-21,-322,22,-57,287,-31,27,125,217],"sv":[12,-8,13,69,49,22,31,56,64,-7,40,24,35,52,53,38,29,17,13,35,19,10,28,30,18,18,3,24,25,-14,26,30,30,29,22,40,32,18,18,22,28,6,48,32,-79,-109,-163,-151,-60,-80,144,193,92,41,38,54,68,45,62,54,82,42,27,7,-1,-1,-27,-10,-14,-135,-88,-57,-23,-17,-18,-25,-61,-67,-22,-33,-78,-76,-13,-5,-13,-2,9,16,28,41,18,0,15,13,16,20,35,29,23,5,-35,-16,0,-38,-102,-39,-63,10,15,0,10,30,44,48,64,68,58,58,76,67,31,45,26,31,36,33,46,52,37,50,35,26,22,31,24,23,31,7,-16,-27,-38,-24,-22,-11,4,-5,-22,-18,-11,-9],"cp":[-14,-45,-30,34,19,3,7,22,46,-29,11,-10,5,28,31,16,5,-7,-14,-2,-7,-4,7,20,10,3,-15,-3,-7,-49,-5,0,-4,2,-4,0,-12,-5,-5,-9,-1,-29,4,3,-111,-153,-201,-180,-92,-133,94,163,64,7,-3,8,25,3,9,29,45,27,21,0,-7,-7,-33,-16,-27,-144,-97,-66,-33,-26,-27,-30,-65,-71,-27,-38,-83,-96,-35,-22,-48,-49,-37,-28,-6,-8,-31,-40,-21,-31,-41,-38,-22,-38,-49,-61,-86,-67,-85,-136,-185,-135,-130,-70,-102,-132,-106,-75,-47,-41,-47,-32,-31,-36,-50,-65,-70,-41,-24,-19,-26,-23,-18,-15,-13,-8,-12,-12,-13,-13,-20,-23,-23,-35,-21,-32,-43,-28,-25,-14,0,-7,-26,-24,-18,-9],"eqp":[250,24,-108,14,8,-30,4,52,281,86,118,-76,-26,-27,83,82,-27,29,46,-67,-4,-1,-73,51,63,54,29,64,46,-27,16,27,-39,122,99,60,-157,102,93,-36,-6,-17,-72,-106,-8,-99,-279,-121,-66,-314,56,329,208,56,-19,175,251,228,-119,-231,-284,193,245,-58,224,174,-240,-18,75,-15,-118,57,105,59,92,126,51,-281,310,27,180,-62,25,406,112,-57,-128,254,270,41,108,-152,81,-6,-19,-113,279,121,-44,-107,-22,260,-94,-357,181,69,-208,35,-127,-38,20,98,250,225,154,372,-124,142,298,-275,45,130,182,-42,155,38,176,184,225,-11,-182,-270,139,73,157,54,44,-208,81,71,-105,57,185,58,46,194,74,1,68,55],"hsp":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,59,67,57,6,104,-17,-103,5,-34,-93,-83,173,-104,82,104,-29,-118,-55,-131,91,-102,0,18,-121,-206,69,216,109,54,110,173,-39,-77,-155,-5,63,-76,3,-28,22,31,-50,-7,-28,null,null,null,null,null,null,null,168,-109,62,-23,0,-134,-45,-40,-3,50,-16,-3,2,42,60,22,49,30,45,9,32,31,15,-12,28,244,250,-62,-139,-53,-71,83,157,53,-56,-53,68,46,40,102,131,208,150,-76,-83,-78,-48,5,-19,-45,41,56,57,127,88,166,174,136,36,25,58,-69,-118,24,-61,-25,10,84,66,63,18,7,-8,19],"bdp":[-1,-60,-19,30,45,4,20,14,80,-16,16,7,2,17,41,23,19,-25,-2,-16,-9,20,16,75,46,49,3,-20,-90,-73,-46,-7,-58,16,4,-39,-40,1,-16,-51,-30,-52,-42,14,-112,-357,-211,-113,-208,-237,216,288,62,38,-44,-8,51,17,-52,117,-7,394,15,243,-69,-33,-150,-70,-51,-39,-33,-70,-67,-1,86,46,-224,-91,-145,-30,-204,-137,58,-3,-180,-117,-143,89,-46,-126,-161,138,-44,-108,-57,-60,-66,-126,-123,-113,75,-190,-250,-366,-14,-142,143,-207,-173,-64,-123,300,-84,-103,46,-8,51,-60,-58,-75,1,55,108,-197,66,-28,68,123,-109,41,-32,38,-42,4,16,-71,-3,75,-81,22,93,-27,-113,108,-24,40,-3,-15,24,39],"us":[null,85,-108,166,17,-82,34,186,564,206,99,6,-20,-106,292,144,-14,8,63,-94,215,56,-147,41,57,25,153,232,91,133,195,55,-143,304,193,76,-297,426,182,-82,58,50,-88,-43,242,-76,-389,21,169,-141,188,284,65,306,172,140,384,377,-23,-208,-331,152,290,-181,489,335,-326,192,98,-102,-229,77,228,165,337,191,176,-178,441,166,215,-44,-41,443,265,-18,-149,358,133,-14,256,-132,198,132,74,-113,370,116,-164,-37,-27,234,-228,-363,303,260,-269,-60,-30,49,92,292,305,259,-2,175,-233,184,393,-239,168,368,94,-66,356,100,327,227,234,13,-114,-290,88,28,177,-21,19,-188,137,140,-9,114,210,204,75,240,58,186,28,91],"usp":[null,24,-170,87,-49,-153,-23,127,503,155,44,-46,-77,-166,235,101,-59,-35,21,-136,168,12,-192,-8,13,-17,111,190,54,86,149,13,-186,257,153,34,-341,366,133,-127,6,-1,-140,-95,188,-126,-446,-48,104,-201,118,214,3,239,118,85,325,329,-65,-255,-390,73,236,-219,437,281,-372,146,46,-156,-287,14,166,111,288,138,114,-226,348,85,146,-93,-94,382,221,-53,-185,315,99,-47,221,-160,162,99,43,-144,329,84,-192,-69,-56,202,-254,-395,251,213,-304,-107,-79,3,37,231,251,204,-38,137,-260,144,350,-266,133,331,65,-92,326,78,306,211,219,1,-126,-302,71,12,157,-38,0,-213,115,120,-29,90,187,182,53,214,38,164,9,71]}}};
 (function(){
 "use strict";
-const R=DATA.m,US={},Y0=DATA.y0,STAKE=10000;
-Object.keys(R).forEach(m=>Object.keys(R[m]).forEach(a=>{R[m][a]=R[m][a].map(v=>v==null?null:Math.max(-.999,v/1000));}));
-const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const AS={eq:"World shares",us:"US shares",hs:"UK homes",bd:"UK bonds",au:"Gold",sv:"Savings",cp:"Cash"},LOW={eq:"world shares",us:"US shares",hs:"UK homes",bd:"UK bonds",au:"gold",sv:"savings",cp:"cash"},AKEYS=["eq","us","hs","bd","au","sv","cp"];
+const RAW=DATA.m.UK,Y0=DATA.y0,STAKE=10000,H=20,CTX=10,N=RAW.eq.length;
+const X={};Object.keys(RAW).forEach(a=>{X[a]=RAW[a].map(v=>v==null?null:Math.max(-.999,v/1000));});
+const AS={eq:"World shares",us:"US shares",hs:"UK homes",bd:"UK bonds",au:"Gold",sv:"Savings",cp:"Cash"};
+const LOW={eq:"world shares",us:"US shares",hs:"UK homes",bd:"UK bonds",au:"gold",sv:"savings",cp:"cash"};
+const AKEYS=["eq","us","hs","bd","au","sv","cp"];
 const COL={eq:"var(--market)",us:"var(--usa)",hs:"var(--home)",bd:"var(--bond)",au:"var(--gold)",sv:"var(--save)",cp:"var(--coin)"};
+const PK={eq:"eqp",us:"usp",hs:"hsp",bd:"bdp",au:"au",sv:"cp",cp:"cp"};
+const MODES=["p","t","r"],MSUF={p:" (price only)",t:"",r:" (after costs and tax)"};
 const $=id=>document.getElementById(id);
 const money=v=>"£"+Math.round(v).toLocaleString("en-GB");
 const sgn=(v,d)=>(v<0?"−":"+")+Math.abs(v).toFixed(d)+"%";
 const yrs=n=>n+(n===1?" year":" years");
-const cur="UK";let ast="cp",mode="t",hi=null,hov=null;
-const PK={eq:"eqp",us:"usp",hs:"hsp",bd:"bdp",au:"au",sv:"cp",cp:"cp"};
+let ast="cp",mode="r",hi=null,hov=null;
 function withMode(m,f){const o=mode;mode=m;try{return f();}finally{mode=o;}}
 
-function grow(a,s,h){if(s<0||s+h>a.length)return null;let g=1;for(let i=s;i<s+h;i++){const v=a[i];if(v==null)return null;g*=1+v;}return g;}
-function quant(a,p){const i=(a.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo);}
-function holds(a,h){const o=[];for(let s=0;s+h<=a.length;s++){const g=grow(a,s,h);if(g!=null)o.push({y:Y0+s,g,a:(Math.pow(g,1/h)-1)*100});}return o;}
+/* ---------- costs and tax used by the "after costs and tax" view ---------- */
+const DEF={eq:{fee:.2,trade:0,ti:0,tc:0},us:{fee:.1,trade:0,ti:0,tc:0},hs:{fee:1.5,trade:8,ti:20,tc:18},bd:{fee:.1,trade:0,ti:0,tc:0},au:{fee:.4,trade:1,ti:0,tc:0},sv:{fee:0,trade:0,ti:0,tc:0},cp:{fee:0,trade:0,ti:0,tc:0}};
+const CK=["fee","trade","ti","tc"];
+const clone=o=>JSON.parse(JSON.stringify(o));
+let CFG=clone(DEF);
+try{const s=JSON.parse(localStorage.getItem("waiting-game-costs"));if(s)AKEYS.forEach(a=>CK.forEach(k=>{const v=s[a]&&s[a][k];if(typeof v==="number"&&v>=0&&v<=100)CFG[a][k]=v;}));}catch(e){}
+
+/* one year's return for an asset under a view */
+function eff(m,a,u){
+  const rt=X[a][u],rp=X[PK[a]][u];if(rt==null||rp==null)return null;
+  if(m==="p")return rp;if(m==="t")return rt;
+  const c=CFG[a];return((1+rp)+(rt-rp)*(1-c.ti/100))*(1-c.fee/100)-1;
+}
+function quant(a,p){const i=(a.length-1)*p,lo=Math.floor(i),hi_=Math.ceil(i);return a[lo]+(a[hi_]-a[lo])*(i-lo);}
+function holdsFor(a,h){
+  const out=[];
+  for(let s=0;s+h<=N;s++){
+    let g=1,gp=1,gc=1,ok=true;
+    for(let u=s;u<s+h;u++){const e=eff(mode,a,u),c=X.cp[u];if(e==null||c==null){ok=false;break;}g*=1+e;gp*=1+X[PK[a]][u];gc*=1+c;}
+    if(!ok)continue;
+    if(mode==="r"){const c=CFG[a],base=1-c.trade/100;g=base*g-c.tc/100*base*Math.max(0,gp-gc);}
+    out.push({y:Y0+s,g,a:(Math.pow(Math.max(g,1e-9),1/h)-1)*100});
+  }
+  return out;
+}
+const CAND=[];
+for(let s=0;s+H<=N;s++){let ok=true;AKEYS.forEach(a=>{for(let u=s;u<s+H;u++)if(X[a][u]==null||X[PK[a]][u]==null)ok=false;});if(ok)CAND.push(s);}
 
 const tip=$("tip");
 function showTip(html,x,y){
@@ -242,21 +284,21 @@ function showTip(html,x,y){
   tip.style.left=l+"px";tip.style.top=t+"px";
 }
 const hideTip=()=>{tip.hidden=true;};
-function sizeSvg(svg,W,H){svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("width",W);svg.setAttribute("height",H);}
+function sizeSvg(svg,W,Hh){svg.setAttribute("viewBox","0 0 "+W+" "+Hh);svg.setAttribute("width",W);svg.setAttribute("height",Hh);}
 function svgX(svg,e){const r=svg.getBoundingClientRect();return(e.clientX-r.left)*(svg.viewBox.baseVal.width/r.width);}
 function niceStep(raw){const p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*p;}
 const widthOf=id=>Math.max(280,$(id).clientWidth);
 const kfmt=v=>v>=1e6?"£"+(v/1e6)+"m":v>=1000?"£"+(v/1000)+"k":"£"+v;
 
-/* ---------- pickers ---------- */
-function buildPickers(){
+/* ---------- tiles ---------- */
+function buildTiles(){
   $("tiles").innerHTML=AKEYS.map(a=>`<button type="button" class="tile" data-a="${a}" style="--c:${COL[a]}" aria-pressed="false"><i style="background:${COL[a]}"></i><span>${AS[a]}</span><b id="v-${a}"></b></button>`).join("");
-  $("tiles").addEventListener("click",e=>{const b=e.target.closest(".tile");if(b&&!b.disabled)moveTo(b.dataset.a);});
+  $("tiles").addEventListener("click",e=>{const b=e.target.closest(".tile");if(b)moveTo(b.dataset.a);});
 }
 function paintHi(){document.querySelectorAll("#tiles .tile").forEach(b=>b.classList.toggle("hi",b.dataset.a===(hov||hi)));}
 function paintHold(){
   document.querySelectorAll("#tiles .tile").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.a===ast)));
-  $("root").dataset.a=ast;$("hold-asset").textContent=LOW[ast];
+  $("root").dataset.a=ast;
   $("you-state").textContent=G.phase==="done"?"final":"in "+LOW[ast];
   drawDial();
 }
@@ -264,92 +306,88 @@ function paintHold(){
 /* ---------- the game ---------- */
 let score={w:0,l:0,t:0,you:0,tgt:0};
 try{const s=JSON.parse(localStorage.getItem("waiting-game-score5"));if(s&&typeof s.w==="number")score=s;}catch(e){}
-const G={phase:"ready",cur:0,segs:[],ymax:0,last:0,raf:0,hover:null,fast:false,D:null};
+const G={phase:"ready",s:0,cur:0,segs:[],ymax:0,last:0,raf:0,hover:null,fast:false,L:null,geom:null};
 const gsvg=$("game-svg");
-function seriesFor(a,s,per){
-  if(per===12){
-    const H=240,CT=120;
-    if(US[a])return{L:US[a].slice(s-CT,s+H+1),c:CT};
-    const r=R.USA[a],fwd=[1],back=[];
-    for(let t=0;t<H;t++){const v=r[Math.floor((s+t)/12)];if(v==null)return null;fwd.push(fwd[t]*Math.pow(1+v,1/12));}
-    let lv=1;for(let t=-1;t>=-CT;t--){const v=r[Math.floor((s+t)/12)];if(v==null)break;lv/=Math.pow(1+v,1/12);back.unshift(lv);}
-    return{L:back.concat(fwd),c:back.length};
+function buildLevels(){
+  const s=G.s;G.L={};
+  MODES.forEach(m=>{G.L[m]={};AKEYS.forEach(a=>{let c=0;while(c<CTX&&s-c-1>=0&&eff(m,a,s-c-1)!=null)c++;const L=[1];for(let u=s-c;u<s+H;u++)L.push(L[L.length-1]*(1+eff(m,a,u)));G.L[m][a]={L,c};});});
+}
+function lvM(m,a,t){const o=G.L[m][a],i=t+o.c,lo=Math.floor(i),up=Math.min(o.L.length-1,lo+1),w=i-lo;return o.L[lo]*(1-w)+o.L[up]*w;}
+/* what W0 put into an asset at t0 is worth, if sold, at t */
+function liq(a,t0,t,W0){
+  if(mode!=="r")return W0*lvM(mode,a,t)/lvM(mode,a,t0);
+  const c=CFG[a],base=W0*(1-c.trade/100);let v=base*lvM("r",a,t)/lvM("r",a,t0);
+  if(c.tc>0){const rise=lvM("p",a,t)/lvM("p",a,t0),infl=lvM("p","cp",t)/lvM("p","cp",t0);v-=c.tc/100*base*Math.max(0,rise-infl);}
+  return v;
+}
+const ctxOf=a=>G.L[mode][a].c;
+const val=(a,t)=>t<0?STAKE*lvM(mode,a,t)/lvM(mode,a,0):liq(a,0,t,STAKE);
+function youAt(t){
+  let W=STAKE;
+  for(let i=0;i<G.segs.length;i++){
+    const sg=G.segs[i];if(i>0&&sg.t>t)break;
+    const nx=G.segs[i+1],more=!!(nx&&nx.t<=t);
+    W=liq(sg.a,sg.t,more?nx.t:t,W);if(!more)break;
   }
-  const H=20,CT=10,r=R[cur][a];if(grow(r,s,H)==null)return null;
-  let c=0;while(c<CT&&s-c-1>=0&&r[s-c-1]!=null)c++;
-  const L=[1];for(let i=s-c;i<s+H;i++)L.push(L[L.length-1]*(1+r[i]));
-  return{L,c};
+  return W;
 }
-function makeRound(){
-  let per,H,CTX,s,date,year;
-  if(cur==="USA"){per=12;H=240;CTX=120;s=CTX+Math.floor(Math.random()*(1800-H-CTX+1));date=t=>MON[(s+t)%12]+" "+(1871+Math.floor((s+t)/12));year=t=>1871+Math.floor((s+t)/12);}
-  else{per=1;H=20;CTX=10;const x=R[cur],cand=[];for(let i=0;i+H<=x.eq.length;i++)if(AKEYS.every(a=>grow(x[a],i,H)!=null&&grow(x[PK[a]],i,H)!=null))cand.push(i);
-    s=cand[Math.floor(Math.random()*cand.length)];date=t=>String(Y0+s+t);year=t=>Y0+s+t;}
-  const AT={},AP={};AKEYS.forEach(a=>{AT[a]=seriesFor(a,s,per);AP[a]=seriesFor(PK[a],s,per);});
-  return{per,H,CTX,AT,AP,get A(){return mode==="p"?this.AP:this.AT;},keys:AKEYS,date,year};
-}
-function lv(a,t){const o=G.D.A[a],i=t+o.c,lo=Math.floor(i),hi=Math.min(o.L.length-1,lo+1),w=i-lo;return o.L[lo]*(1-w)+o.L[hi]*w;}
-const val=(a,t)=>STAKE*lv(a,t)/G.D.A[a].L[G.D.A[a].c];
-function heldAt(step){let a=G.segs[0].a;for(let i=1;i<G.segs.length;i++){if(G.segs[i].t<=step)a=G.segs[i].a;else break;}return a;}
-function youPath(c){
-  const fl=Math.floor(c),V=[STAKE];
-  for(let t=1;t<=fl;t++){const a=heldAt(t-1);V.push(V[t-1]*lv(a,t)/lv(a,t-1));}
-  let end=V[fl];if(c>fl){const a=heldAt(fl);end=V[fl]*lv(a,c)/lv(a,fl);}
-  return{V,end};
-}
+const date=t=>String(Y0+G.s+t);
 function newRound(){
   cancelAnimationFrame(G.raf);hideTip();
-  G.D=makeRound();if(!G.D.A[ast])ast="cp";
+  G.s=CAND[Math.floor(Math.random()*CAND.length)];buildLevels();
   G.cur=0;G.segs=[{t:0,a:ast}];G.ymax=0;G.last=0;G.hover=null;G.fast=false;G.phase="ready";
   $("badge").hidden=true;$("rank").hidden=true;$("btn-next").hidden=true;$("btn-skip").hidden=true;$("btn-start").hidden=false;
   $("g-meta").textContent="";
-  document.querySelectorAll("#tiles .tile").forEach(b=>{b.disabled=!G.D.A[b.dataset.a];});
   paintHold();drawGame(true);counters();showTally();
 }
 function moveTo(a){
   ast=a;
   if(G.phase==="ready")G.segs[0].a=a;
-  else if(G.phase==="run"){const t=Math.ceil(G.cur),last=G.segs[G.segs.length-1];if(t<G.D.H){if(last.t===t)last.a=a;else if(last.a!==a)G.segs.push({t,a});}}
-  hi=a;paintHi();paintHold();if(G.phase==="ready")counters();if(G.phase!=="run")drawGame(true);
+  else if(G.phase==="run"){const t=Math.ceil(G.cur),last=G.segs[G.segs.length-1];if(t<H){if(last.t===t)last.a=a;else if(last.a!==a)G.segs.push({t,a});}}
+  hi=a;paintHi();paintHold();counters();if(G.phase!=="run")drawGame(true);
 }
 function drawGame(snap){
-  const D=G.D,W=widthOf("game-plot"),small=W<520,H=small?300:380;
-  const m={l:44,r:14,t:14,b:28},pw=W-m.l-m.r,ph=H-m.t-m.b,done=G.phase==="done",c=G.cur,fl=Math.floor(c);
-  const x=t=>m.l+(t+D.CTX)/(D.CTX+D.H)*pw,P=youPath(c);
-  let mx=P.end;D.keys.forEach(a=>{const o=D.A[a];for(let t=-o.c;t<=fl;t++)mx=Math.max(mx,val(a,t));mx=Math.max(mx,val(a,c));});P.V.forEach(v=>{mx=Math.max(mx,v);});
+  const W=widthOf("game-plot"),small=W<520,Hh=small?300:380;
+  const m={l:44,r:14,t:14,b:28},pw=W-m.l-m.r,ph=Hh-m.t-m.b,done=G.phase==="done",c=G.cur,fl=Math.floor(c);
+  const x=t=>m.l+(t+CTX)/(CTX+H)*pw;
+  const ts=[];for(let t=0;t<=fl;t++)ts.push(t);if(c>fl)ts.push(c);
+  const mine=ts.map(youAt);
+  let mx=STAKE;mine.forEach(v=>{mx=Math.max(mx,v);});
+  AKEYS.forEach(a=>{for(let t=-ctxOf(a);t<0;t++)mx=Math.max(mx,val(a,t));ts.forEach(t=>{mx=Math.max(mx,val(a,t));});});
   const target=Math.max(13000,mx*1.1);G.ymax=(snap||!G.ymax)?target:G.ymax+(target-G.ymax)*.12;
-  const y=v=>m.t+ph-Math.min(v,G.ymax*1.02)/G.ymax*ph;let o="";
+  const y=v=>m.t+ph-Math.max(0,Math.min(v,G.ymax*1.02))/G.ymax*ph;let o="";
   const step=niceStep(G.ymax/4);
   for(let v=0;v<=G.ymax;v+=step)o+=`<line class="${v===0?"ax":"g"}" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text class="t" x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${kfmt(v)}</text>`;
   const hid=["−10","−5","0","+5","+10","+15","+20"];
-  for(let i=0;i<7;i++){const t=(i-2)*5*D.per;o+=`<text class="t${i===2?" strong":""}" x="${x(t)}" y="${H-8}" text-anchor="${i===0?"start":i===6?"end":"middle"}">${done?D.year(t):hid[i]}</text>`;}
+  for(let i=0;i<7;i++){const t=(i-2)*5;o+=`<text class="t${i===2?" strong":""}" x="${x(t)}" y="${Hh-8}" text-anchor="${i===0?"start":i===6?"end":"middle"}">${done?date(t):hid[i]}</text>`;}
   o+=`<line class="ax" x1="${x(0)}" x2="${x(0)}" y1="${m.t}" y2="${m.t+ph}"/>`;
-  const HI=hov||hi,order=D.keys.slice().reverse();if(HI){order.splice(order.indexOf(HI),1);order.push(HI);}
+  const HI=hov||hi,order=AKEYS.slice().reverse();if(HI){order.splice(order.indexOf(HI),1);order.push(HI);}
   const hc=a=>HI?(a===HI?" on":" dim"):"";
-  order.forEach(a=>{const oo=D.A[a];if(!oo.c)return;let d="";for(let t=-oo.c;t<=0;t++)d+=(t===-oo.c?"M":"L")+x(t).toFixed(1)+" "+y(val(a,t)).toFixed(1);o+=`<path class="ln past${hc(a)}" style="stroke:${COL[a]}" d="${d}"/>`;});
+  order.forEach(a=>{const cc=ctxOf(a);if(!cc)return;let d="";for(let t=-cc;t<=0;t++)d+=(t===-cc?"M":"L")+x(t).toFixed(1)+" "+y(t<0?val(a,t):STAKE).toFixed(1);o+=`<path class="ln past${hc(a)}" style="stroke:${COL[a]}" d="${d}"/>`;});
+  const x0=x(0).toFixed(1),y0=y(STAKE).toFixed(1);
   if(c>0){
-    order.forEach(a=>{let d="";for(let t=0;t<=fl;t++)d+=(t?"L":"M")+x(t).toFixed(1)+" "+y(val(a,t)).toFixed(1);if(c>fl)d+="L"+x(c).toFixed(1)+" "+y(val(a,c)).toFixed(1);o+=`<path class="ln${hc(a)}" style="stroke:${COL[a]}" d="${d}"/>`;});
-    let d="";P.V.forEach((v,t)=>{d+=(t?"L":"M")+x(t).toFixed(1)+" "+y(v).toFixed(1);});if(c>fl)d+="L"+x(c).toFixed(1)+" "+y(P.end).toFixed(1);
+    order.forEach(a=>{let d="M"+x0+" "+y0;ts.forEach(t=>{d+="L"+x(t).toFixed(1)+" "+y(val(a,t)).toFixed(1);});o+=`<path class="ln${hc(a)}" style="stroke:${COL[a]}" d="${d}"/>`;});
+    let d="M"+x0+" "+y0;ts.forEach((t,i)=>{d+="L"+x(t).toFixed(1)+" "+y(mine[i]).toFixed(1);});
     o+=`<path class="ln case" d="${d}"/><path class="ln you" d="${d}"/>`;
-    for(let i=1;i<G.segs.length;i++){const s=G.segs[i];if(s.t<=fl)o+=`<circle class="ring" style="fill:${COL[s.a]}" cx="${x(s.t)}" cy="${y(P.V[s.t])}" r="5"/>`;}
-    o+=`<circle class="f-ink ring" cx="${x(c)}" cy="${y(P.end)}" r="5.5"/>`;
-  }else o+=`<circle class="f-ink ring" cx="${x(0)}" cy="${y(STAKE)}" r="5.5"/>`;
+    for(let i=1;i<G.segs.length;i++){const s=G.segs[i];if(s.t<=fl)o+=`<circle class="ring" style="fill:${COL[s.a]}" cx="${x(s.t)}" cy="${y(mine[s.t])}" r="5"/>`;}
+    o+=`<circle class="f-ink ring" cx="${x(c)}" cy="${y(mine[mine.length-1])}" r="5.5"/>`;
+  }else o+=`<circle class="f-ink ring" cx="${x0}" cy="${y0}" r="5.5"/>`;
   if(HI){
-    const oo=D.A[HI],tl=c>0?c:-Math.min(oo.c,D.CTX/2),lx=x(tl),ly=Math.max(m.t+12,y(val(HI,tl))-10),right=lx>m.l+pw*.6;
-    o+=`<circle class="ring" style="fill:${COL[HI]}" cx="${lx}" cy="${y(val(HI,tl))}" r="5"/><text class="lab" x="${right?lx-9:lx+9}" y="${ly}" text-anchor="${right?"end":"start"}">${AS[HI]}${c>0?" "+money(val(HI,tl)):""}</text>`;
+    const tl=c>0?c:-Math.min(ctxOf(HI),CTX/2),lx=x(tl),v=val(HI,tl),ly=Math.max(m.t+12,y(v)-10),right=lx>m.l+pw*.6;
+    o+=`<circle class="ring" style="fill:${COL[HI]}" cx="${lx}" cy="${y(v)}" r="5"/><text class="lab" x="${right?lx-9:lx+9}" y="${ly}" text-anchor="${right?"end":"start"}">${AS[HI]}${c>0?" "+money(v):""}</text>`;
   }
   if(done&&G.hover!==null)o+=`<line class="ax ink" x1="${x(G.hover)}" x2="${x(G.hover)}" y1="${m.t}" y2="${m.t+ph}"/>`;
-  gsvg.innerHTML=o;sizeSvg(gsvg,W,H);G.geom={m,pw,ph};G.end=P.end;
+  gsvg.innerHTML=o;sizeSvg(gsvg,W,Hh);G.geom={m,pw,ph};
 }
 function counters(){
-  const c=G.cur;$("c-you").textContent=money(G.phase==="ready"?STAKE:G.end);$("c-day").textContent=money(val("eq",c));
-  AKEYS.forEach(a=>{$("v-"+a).textContent=G.D.A[a]?money(val(a,c)):"–";});
+  const c=G.cur;$("c-you").textContent=money(G.phase==="ready"?STAKE:youAt(c));$("c-day").textContent=money(G.phase==="ready"?STAKE:val("eq",c));
+  AKEYS.forEach(a=>{$("v-"+a).textContent=money(G.phase==="ready"?STAKE:val(a,c));});
 }
 function tick(ts){
-  const D=G.D;if(!G.last)G.last=ts;const dt=Math.min(.1,(ts-G.last)/1000);G.last=ts;
-  G.cur=Math.min(D.H,G.cur+dt*D.per*(G.fast?10:.8));
+  if(!G.last)G.last=ts;const dt=Math.min(.1,(ts-G.last)/1000);G.last=ts;
+  G.cur=Math.min(H,G.cur+dt*(G.fast?10:.8));
   drawGame(false);counters();
-  if(G.cur>=D.H){finish();return;}
+  if(G.cur>=H){finish();return;}
   G.raf=requestAnimationFrame(tick);
 }
 function startRun(){
@@ -357,32 +395,33 @@ function startRun(){
   G.last=0;G.raf=requestAnimationFrame(tick);
 }
 function finish(){
-  const D=G.D;G.phase="done";G.cur=D.H;drawGame(true);counters();
-  const you=G.end,tgt=val("eq",D.H),same=G.segs.length===1&&G.segs[0].a==="eq",win=!same&&you>tgt*(1+1e-9),diff=you-tgt;
+  G.phase="done";G.cur=H;drawGame(true);counters();
+  const you=youAt(H),tgt=val("eq",H),same=G.segs.length===1&&G.segs[0].a==="eq",win=!same&&you>tgt*(1+1e-9);
   if(same)score.t++;else if(win)score.w++;else score.l++;score.you+=you;score.tgt+=tgt;
   try{localStorage.setItem("waiting-game-score5",JSON.stringify(score));}catch(e){}
   showResult();$("btn-skip").hidden=true;$("btn-next").hidden=false;$("you-state").textContent="final";showTally();
 }
 function showResult(){
-  const D=G.D,you=youPath(D.H).end,tgt=val("eq",D.H),same=G.segs.length===1&&G.segs[0].a==="eq",win=!same&&you>tgt*(1+1e-9),diff=you-tgt;
+  const you=youAt(H),tgt=val("eq",H),same=G.segs.length===1&&G.segs[0].a==="eq",win=!same&&you>tgt*(1+1e-9),diff=you-tgt;
   const b=$("badge");b.hidden=false;b.className="badge"+(win?" win":"");
   b.textContent=same?"= same":(win?"✓ +":"✗ −")+money(Math.abs(diff));
   b.setAttribute("aria-label",same?"Same as holding world shares":"You finished "+money(Math.abs(diff))+(win?" ahead of":" behind")+" just holding world shares");
-  const both=f=>({t:withMode("t",f),p:withMode("p",f)});
-  const rows=AKEYS.map(a=>Object.assign({n:AS[a],c:COL[a]},both(()=>val(a,D.H))));
-  rows.push(Object.assign({n:"You",c:"var(--ink)",me:1},both(()=>youPath(D.H).end)));
-  const k=mode==="p"?"p":"t";rows.sort((x,y)=>y[k]-x[k]);
-  const top=Math.max.apply(null,rows.map(r=>Math.max(r.t,r.p)));
-  $("rank").innerHTML=`<span class="lg"><span><i class="a"></i>with dividends, rent, interest</span><span><i class="b"></i>price only</span></span>`+rows.map(r=>`<span class="nm${r.me?" me":""}">${r.n}</span><span class="tr"><span style="width:${Math.max(.5,r.t/top*100)}%;background:${r.c}"></span><span class="po" style="width:${Math.max(.5,r.p/top*100)}%;background:${r.c}"></span></span><span class="v">${money(r.t)}<small>${money(r.p)}</small></span>`).join("");
-  $("rank").hidden=false;$("g-meta").textContent=`${D.date(0)} → ${D.date(D.H)}`;
+  const all=f=>({r:withMode("r",f),t:withMode("t",f),p:withMode("p",f)});
+  const rows=AKEYS.map(a=>Object.assign({n:AS[a],c:COL[a]},all(()=>val(a,H))));
+  rows.push(Object.assign({n:"You",c:"var(--ink)",me:1},all(()=>youAt(H))));
+  rows.sort((p,q)=>q[mode]-p[mode]);
+  const top=Math.max.apply(null,rows.map(r=>Math.max(r.r,r.t,r.p))),wd=v=>Math.max(.5,v/top*100);
+  $("rank").innerHTML=`<span class="lg"><span><i class="a"></i>after costs and tax</span><span><i class="b"></i>with dividends, rent, interest</span><span><i class="c"></i>price only</span></span>`+
+    rows.map(r=>`<span class="nm${r.me?" me":""}">${r.n}</span><span class="tr"><span style="width:${wd(r.r)}%;background:${r.c}"></span><span class="in" style="width:${wd(r.t)}%;background:${r.c}"></span><span class="po" style="width:${wd(r.p)}%;background:${r.c}"></span></span><span class="v">${money(r.r)}<small>${money(r.t)}</small><small>${money(r.p)}</small></span>`).join("");
+  $("rank").hidden=false;$("g-meta").textContent=`${date(0)} → ${date(H)}`;
+}
+function refresh(){
+  G.ymax=0;if(G.phase!=="run")drawGame(true);counters();if(G.phase==="done")showResult();drawDial();
 }
 function setMode(m){
-  mode=m;$("m-t").setAttribute("aria-pressed",String(m==="t"));$("m-p").setAttribute("aria-pressed",String(m==="p"));G.ymax=0;
-  if(G.phase!=="run"){drawGame(true);counters();}
-  if(G.phase==="done")showResult();
-  drawDial();
+  mode=m;MODES.forEach(k=>$("m-"+k).setAttribute("aria-pressed",String(k===m)));refresh();
 }
-$("m-t").addEventListener("click",()=>setMode("t"));$("m-p").addEventListener("click",()=>setMode("p"));
+MODES.forEach(k=>$("m-"+k).addEventListener("click",()=>setMode(k)));
 function showTally(){
   const s=score,n=s.w+s.l+s.t;
   $("tally").innerHTML=n?`<span><b>Beat world shares</b>✓ ${s.w} · ✗ ${s.l} · = ${s.t}</span><span><b>You</b>${money(s.you)}</span><span><b>World shares</b>${money(s.tgt)}</span><button type="button" class="mini" id="btn-reset" aria-label="Reset score">↺</button>`:`<span><b>Beat world shares</b>✓ 0 · ✗ 0</span>`;
@@ -390,48 +429,61 @@ function showTally(){
 }
 gsvg.addEventListener("pointermove",e=>{
   if(G.phase!=="done"||!G.geom)return;
-  const D=G.D,t=Math.max(0,Math.min(D.H,Math.round((svgX(gsvg,e)-G.geom.m.l)/G.geom.pw*(D.CTX+D.H)-D.CTX)));
+  const t=Math.max(0,Math.min(H,Math.round((svgX(gsvg,e)-G.geom.m.l)/G.geom.pw*(CTX+H)-CTX)));
   G.hover=t;drawGame(true);
-  const rows=D.keys.map(a=>({n:AS[a],v:val(a,t)}));rows.push({n:"You",v:youPath(t).end});rows.sort((p,q)=>q.v-p.v);
-  showTip(D.date(t)+"<br>"+rows.map(r=>`<b>${r.n}</b> ${money(r.v)}`).join("<br>"),e.clientX,e.clientY);
+  const rows=AKEYS.map(a=>({n:AS[a],v:val(a,t)}));rows.push({n:"You",v:youAt(t)});rows.sort((p,q)=>q.v-p.v);
+  showTip(date(t)+"<br>"+rows.map(r=>`<b>${r.n}</b> ${money(r.v)}`).join("<br>"),e.clientX,e.clientY);
 });
 gsvg.addEventListener("pointerleave",()=>{hideTip();if(G.phase==="done"){G.hover=null;drawGame(true);}});
 function nearestLine(e){
   if(!G.geom)return null;
-  const D=G.D,g=G.geom,r=gsvg.getBoundingClientRect(),k=gsvg.viewBox.baseVal.width/r.width,px=(e.clientX-r.left)*k,py=(e.clientY-r.top)*k;
-  const t=(px-g.m.l)/g.pw*(D.CTX+D.H)-D.CTX;let best=null,bd=28;
-  if(t<=G.cur+.6)D.keys.forEach(a=>{const o=D.A[a];if(t<-o.c-.6)return;const tt=Math.max(-o.c,Math.min(G.cur,t)),d=Math.abs(g.m.t+g.ph-val(a,tt)/G.ymax*g.ph-py);if(d<bd){bd=d;best=a;}});
+  const g=G.geom,r=gsvg.getBoundingClientRect(),k=gsvg.viewBox.baseVal.width/r.width,px=(e.clientX-r.left)*k,py=(e.clientY-r.top)*k;
+  const t=(px-g.m.l)/g.pw*(CTX+H)-CTX;let best=null,bd=28;
+  if(t<=G.cur+.6)AKEYS.forEach(a=>{const cc=ctxOf(a);if(t<-cc-.6)return;const tt=Math.max(-cc,Math.min(G.cur,t)),d=Math.abs(g.m.t+g.ph-val(a,tt)/G.ymax*g.ph-py);if(d<bd){bd=d;best=a;}});
   return best;
 }
 function setHov(a){if(a===hov)return;hov=a;paintHi();if(G.phase!=="run")drawGame(true);}
 gsvg.addEventListener("click",e=>{const best=nearestLine(e);hi=best&&best!==hi?best:null;paintHi();if(G.phase!=="run")drawGame(true);});
 gsvg.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")setHov(nearestLine(e));});
 gsvg.addEventListener("pointerleave",()=>setHov(null));
-$("tiles").addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const b=e.target.closest(".tile");setHov(b&&!b.disabled?b.dataset.a:null);});
+$("tiles").addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const b=e.target.closest(".tile");setHov(b?b.dataset.a:null);});
 $("tiles").addEventListener("pointerleave",()=>setHov(null));
 $("btn-start").addEventListener("click",startRun);
 $("btn-skip").addEventListener("click",()=>{G.fast=true;});
 $("btn-next").addEventListener("click",newRound);
 
+/* ---------- the costs table ---------- */
+function buildCosts(){
+  const hd=["","Yearly cost %","Buy and sell %","Tax on income %","Tax on gains %"];
+  $("cost-table").innerHTML="<tr>"+hd.map(h=>`<th>${h}</th>`).join("")+"</tr>"+AKEYS.map(a=>`<tr><td>${AS[a]}</td>`+CK.map((k,i)=>`<td><input type="number" inputmode="decimal" min="0" max="100" step="0.1" id="k-${a}-${k}" value="${CFG[a][k]}" aria-label="${AS[a]}: ${hd[i+1]}"></td>`).join("")+"</tr>").join("");
+}
+$("cost-table").addEventListener("input",e=>{
+  const p=(e.target.id||"").split("-");if(p.length!==3||!CFG[p[1]])return;
+  const v=parseFloat(e.target.value);CFG[p[1]][p[2]]=isFinite(v)?Math.max(0,Math.min(100,v)):0;
+  try{localStorage.setItem("waiting-game-costs",JSON.stringify(CFG));}catch(err){}
+  buildLevels();refresh();
+});
+$("cost-reset").addEventListener("click",()=>{CFG=clone(DEF);try{localStorage.removeItem("waiting-game-costs");}catch(e){}buildCosts();buildLevels();refresh();});
+
 /* ---------- the time dial ---------- */
 let dialRes=[],dialGeom=null,dialHover=-1;
 function drawDial(){
-  const h=+$("hold").value;dialRes=holds(R[cur][mode==="p"?PK[ast]:ast],h);$("hold-asset").textContent=LOW[ast]+(mode==="p"?" (price only)":"");
+  const h=+$("hold").value;dialRes=holdsFor(ast,h);$("hold-asset").textContent=LOW[ast]+MSUF[mode];
   $("o-hold").textContent=yrs(h);$("yy-g").setAttribute("transform","rotate("+(h-1)*9+" 50 50)");
   const gs=dialRes.map(d=>d.g).sort((a,b)=>a-b),n=gs.length;let lost=0;gs.forEach(g=>{if(g<1)lost++;});
   $("d-loss").textContent=n?lost+" of "+n+(lost===0?" ✓":""):"no data";
   $("d-worst").textContent=n?money(STAKE*gs[0]):"–";$("d-med").textContent=n?money(STAKE*quant(gs,.5)):"–";$("d-best").textContent=n?money(STAKE*gs[n-1]):"–";
-  const svg=$("dial-svg"),W=widthOf("dial-plot"),H=128,m={l:14,r:14,t:6,b:26},pw=W-m.l-m.r,ph=H-m.t-m.b,lo=-40,hi=60;
-  const x=v=>m.l+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*pw;let o="";
+  const svg=$("dial-svg"),W=widthOf("dial-plot"),Hh=128,m={l:14,r:14,t:6,b:26},pw=W-m.l-m.r,ph=Hh-m.t-m.b,lo=-40,up=60;
+  const x=v=>m.l+(Math.max(lo,Math.min(up,v))-lo)/(up-lo)*pw;let o="";
   dialRes.forEach((d,i)=>{o+=`<line class="tk ${d.g<1?"lose":"gain"}${i===dialHover?" hot":""}" x1="${x(d.a).toFixed(1)}" x2="${x(d.a).toFixed(1)}" y1="${m.t+4}" y2="${m.t+ph-2}"/>`;});
   o+=`<line class="ax" x1="${m.l}" x2="${W-m.r}" y1="${m.t+ph}" y2="${m.t+ph}"/><line class="ax ink" x1="${x(0)}" x2="${x(0)}" y1="${m.t}" y2="${m.t+ph+5}"/>`;
-  [-40,-20,0,20,40,60].forEach(v=>{o+=`<text class="t${v===0?" strong":""}" x="${x(v)}" y="${m.t+ph+19}" text-anchor="${v===lo?"start":v===hi?"end":"middle"}">${v===0?"0":v===lo?"≤−40%":v===hi?"≥+60%":sgn(v,0)}${v===20?" a year":""}</text>`;});
-  svg.innerHTML=o;sizeSvg(svg,W,H);dialGeom={m,pw,lo,hi};
+  [-40,-20,0,20,40,60].forEach(v=>{o+=`<text class="t${v===0?" strong":""}" x="${x(v)}" y="${m.t+ph+19}" text-anchor="${v===lo?"start":v===up?"end":"middle"}">${v===0?"0":v===lo?"≤−40%":v===up?"≥+60%":sgn(v,0)}${v===20?" a year":""}</text>`;});
+  svg.innerHTML=o;sizeSvg(svg,W,Hh);dialGeom={m,pw,lo,up};
 }
 $("dial-svg").addEventListener("pointermove",e=>{
   if(!dialGeom||!dialRes.length)return;
-  const g=dialGeom,v=(svgX($("dial-svg"),e)-g.m.l)/g.pw*(g.hi-g.lo)+g.lo;let bi=0,bd=1e9;
-  dialRes.forEach((d,i)=>{const dd=Math.abs(Math.max(g.lo,Math.min(g.hi,d.a))-v);if(dd<bd){bd=dd;bi=i;}});
+  const g=dialGeom,v=(svgX($("dial-svg"),e)-g.m.l)/g.pw*(g.up-g.lo)+g.lo;let bi=0,bd=1e9;
+  dialRes.forEach((d,i)=>{const dd=Math.abs(Math.max(g.lo,Math.min(g.up,d.a))-v);if(dd<bd){bd=dd;bi=i;}});
   const d=dialRes[bi],h=+$("hold").value;if(bi!==dialHover){dialHover=bi;drawDial();}
   showTip(`${d.y} → ${d.y+h}<br><b>A year</b> ${sgn(d.a,1)}<br><b>£10,000 became</b> ${money(STAKE*d.g)}`,e.clientX,e.clientY);
 });
@@ -440,7 +492,7 @@ $("hold").addEventListener("input",drawDial);
 
 function start(saved){
   if(saved&&saved.score&&typeof saved.score.w==="number")score=saved.score;
-  buildPickers();newRound();
+  buildTiles();buildCosts();MODES.forEach(k=>$("m-"+k).setAttribute("aria-pressed",String(k===mode)));newRound();
   let lastW=0;
   new ResizeObserver(()=>{const w=$("game-plot").clientWidth;if(w===lastW)return;lastW=w;drawGame(true);drawDial();}).observe($("game-plot"));
 }
