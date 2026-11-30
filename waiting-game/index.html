@@ -126,8 +126,8 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:flex;flex-direction:column
 
   <section class="panel" aria-label="The game">
     <div class="duel">
-      <div><span class="k"><i class="key you"></i>You</span><b id="c-you">$10,000</b></div>
-      <div><span class="k"><i class="key day"></i>Bought day one</span><b id="c-day">$10,000</b></div>
+      <div><span class="k"><i class="key you"></i>Your money · <span id="you-state">in cash</span></span><b id="c-you">$10,000</b></div>
+      <div><span class="k"><i class="key day"></i>If you'd bought at the start</span><b id="c-day">$10,000</b></div>
       <span class="badge" id="badge" role="status" hidden></span>
     </div>
     <div class="plot" id="game-plot"><svg id="game-svg" role="img" aria-label="Your money against buying on day one, dates hidden"></svg></div>
@@ -294,7 +294,7 @@ function drawGame(snap){
   if(done&&G.hover!==null){const t=G.hover;o+=`<line class="ax ink" x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${m.t+ph}"/>`;}
   gsvg.innerHTML=o;sizeSvg(gsvg,W,H);G.geom={m,pw};
 }
-function counters(){$("c-you").textContent=money(youVal(G.cur));$("c-day").textContent=money(dayVal(G.cur));}
+function counters(){$("you-state").textContent=(G.k!==null&&G.cur>=G.k)?"invested":"in cash";$("c-you").textContent=money(youVal(G.cur));$("c-day").textContent=money(dayVal(G.cur));}
 function tick(ts){
   const D=G.D;if(!G.last)G.last=ts;const dt=Math.min(.1,(ts-G.last)/1000);G.last=ts;
   G.cur=Math.min(D.H,G.cur+dt*D.per*(G.phase==="waiting"?1:9));
