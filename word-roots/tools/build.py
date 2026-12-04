@@ -141,7 +141,7 @@ for w, c in picked.items():
 
 words.sort(key=lambda r: r['w'])
 used = {n[0] for r in words for n in r['n']} | {c[0] for r in words for c in r['c']}
-langs = {k: [v[0], v[1], v[2], v[5], v[3]] for k, v in L.items() if k in used}
+langs = {k: [v[0], v[1], v[2], v[5], v[3]] for k, v in L.items()}
 os.makedirs(out_dir, exist_ok=True)
 with open(os.path.join(out_dir, 'words.json'), 'w') as f:
     f.write('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in words) + '\n]\n')
