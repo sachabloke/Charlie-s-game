@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Roots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning for curious adults: calm, exact, a little wonder
+   IDEA a plate from a botanist's atlas: a word's root system drawn over the real world
+   PICTURE the map, full width; the chosen word's roots grow across it as time runs forward
+   COLOUR white sea, sand land, root brown for inherited words, signal blue for borrowed, vermilion tip
+   TYPE Newsreader for words and the year, Inter for everything else
+   LAYOUT laptop: bar on top, map left, journey list right, time bar under the map; phone: bar, map, time, list */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1417);--sea:light-dark(#ffffff,#0f1417);--land:light-dark(#efe7d6,#22292d);--edge:light-dark(#d8cbb0,#323b40);
+--ink:light-dark(#1b1a17,#ecebe6);--mute:light-dark(#6d675c,#9aa3a6);--line:light-dark(#e6dfd0,#283035);
+--root:light-dark(#6b4526,#e2c49a);--bor:light-dark(#1060d0,#6aaeff);--tip:light-dark(#e2462a,#ff7a5c);--cous:light-dark(#a1947c,#7d8a8f);
+--panel:light-dark(#fbf8f2,#151b1f);--chip:light-dark(#f3eee3,#1c2327)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100%}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px max(2vw,16px) 8px}
+h1{font:600 30px/1.05 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0}
+h1 small{display:block;font:400 13px/1.3 Inter,sans-serif;color:var(--mute);letter-spacing:0;margin-top:3px}
+.find{display:flex;gap:8px;flex:1 1 320px;max-width:560px;margin-left:auto}
+.find input{flex:1;height:44px;border:1px solid var(--edge);border-radius:10px;padding:0 14px;font-size:16px;background:var(--panel)}
+.find input:focus,button:focus-visible{outline:2px solid var(--bor);outline-offset:2px}
+.btn{height:44px;padding:0 16px;border:1px solid var(--edge);border-radius:10px;background:var(--chip);cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.msg{flex-basis:100%;text-align:right;color:var(--tip);font-size:13px;min-height:0}
+.msg:empty{display:none}
+.stars{display:flex;gap:6px;overflow-x:auto;padding:2px max(2vw,16px) 10px;scrollbar-width:none}
+.stars button{flex:none;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:17px;background:var(--chip);cursor:pointer;font-size:14px}
+.stars button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stars .lab{flex:none;align-self:center;color:var(--mute);font-size:13px;margin-right:4px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;border-top:1px solid var(--line);min-height:0}
+.stage{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.fig{position:relative;min-height:300px;background:var(--sea);overflow:hidden;touch-action:none}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.land{fill:var(--land);stroke:var(--edge);stroke-width:.6;vector-effect:non-scaling-stroke}
+.grat{fill:none;stroke:var(--line);stroke-width:.6;vector-effect:non-scaling-stroke}
+.lbl text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--sea);stroke-width:4px;stroke-linejoin:round}
+.lbl text.f{font:600 16px Newsreader,Georgia,serif;fill:var(--ink)}
+.lbl text.now{fill:var(--tip)}
+.lbl text.c{font:500 13px Newsreader,Georgia,serif;fill:var(--cous)}
+.legend{position:absolute;left:12px;bottom:10px;display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);background:color-mix(in srgb,var(--sea) 85%,transparent);padding:4px 8px;border-radius:8px;pointer-events:none}
+.legend i{display:inline-block;width:22px;height:0;vertical-align:middle;margin-right:6px;border-top:4px solid var(--root);border-radius:2px}
+.legend i.b{border-top:2px dashed var(--bor)}
+.legend i.c{border-top:1.5px solid var(--cous)}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.zoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--edge);background:var(--panel);cursor:pointer;font-size:18px}
+.time{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px max(2vw,16px);border-top:1px solid var(--line);background:var(--panel)}
+.play{width:48px;height:48px;border-radius:50%;border:0;background:var(--tip);color:#fff;cursor:pointer;display:grid;place-items:center}
+.play svg{width:18px;height:18px;fill:currentColor}
+.year{font:600 26px/1 Newsreader,Georgia,serif;min-width:5.4em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.track{position:relative;height:44px}
+.track input{position:absolute;inset:0;width:100%;margin:0;appearance:none;background:transparent;cursor:pointer}
+.track input::-webkit-slider-runnable-track{height:4px;background:var(--edge);border-radius:2px}
+.track input::-moz-range-track{height:4px;background:var(--edge);border-radius:2px}
+.track input::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);border:3px solid var(--panel);margin-top:-9px;box-shadow:0 0 0 1px var(--ink)}
+.track input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--panel)}
+.ticks{position:absolute;left:11px;right:11px;top:30px;height:12px;pointer-events:none}
+.ticks span{position:absolute;top:0;width:2px;height:7px;background:var(--mute);border-radius:1px;transform:translateX(-1px)}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:18px 20px 28px}
+.word{font:600 44px/1.05 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+.sub{color:var(--mute);font-size:13.5px;margin:4px 0 12px}
+.note{font:500 17px/1.45 Newsreader,Georgia,serif;margin:0 0 16px}
+ol.stops{list-style:none;margin:0;padding:0;position:relative}
+ol.stops:before{content:"";position:absolute;left:62px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.stops li{display:grid;grid-template-columns:52px 20px minmax(0,1fr);gap:0 4px;padding:6px 0;cursor:pointer;opacity:.45;transition:opacity .25s}
+.stops li.on{opacity:1}
+.stops li.cur .dot{background:var(--tip);border-color:var(--tip)}
+.stops .yr{font-size:12.5px;color:var(--mute);text-align:right;padding-top:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stops .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--root);background:var(--panel);margin:5px 0 0 5px;position:relative;z-index:1}
+.stops .dot.b{border-color:var(--bor)}
+.stops .fm{font:600 19px/1.25 Newsreader,Georgia,serif;overflow-wrap:anywhere}
+.stops .fm em{font:italic 500 15px Newsreader,Georgia,serif;color:var(--mute);margin-left:6px}
+.stops .ln{font-size:13px;color:var(--mute)}
+.stops .ln b{font-weight:500;color:var(--bor)}
+h3{font:600 13px Inter,sans-serif;color:var(--mute);margin:20px 0 8px}
+.cous{display:flex;flex-wrap:wrap;gap:6px}
+.cous span{background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:13px}
+.cous span b{font:600 15px Newsreader,Georgia,serif;margin-right:5px}
+.src{font-size:13px;color:var(--mute);margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+.src a{color:inherit}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+@media(max-width:860px){
+ .app{height:auto;display:block}
+ main{grid-template-columns:minmax(0,1fr)}
+ .fig{height:58svh;min-height:320px}
+ aside{border-left:0;border-top:1px solid var(--line);overflow:visible}
+ .time{position:sticky;bottom:0;z-index:2}
+}
+@media(max-width:600px){h1{font-size:26px}.word{font-size:36px}.year{font-size:21px;min-width:4.6em}.legend{display:none}.find{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.stops li{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header>
+  <h1>Word Roots<small>Where English words came from, and how they travelled</small></h1>
+  <form class="find" id="find" autocomplete="off">
+   <input id="q" list="all" placeholder="Search 1,000 words" aria-label="Search for a word">
+   <datalist id="all"></datalist>
+   <button class="btn" type="submit">Show</button>
+   <button class="btn" type="button" id="rand">Surprise me</button>
+  </form>
+  <div class="msg" id="msg" role="status"></div>
+ </header>
+ <nav class="stars" id="stars" aria-label="Featured words"><span class="lab">Start with</span></nav>
+ <main>
+  <section class="stage">
+   <div class="fig" id="fig">
+    <svg id="map" role="img" aria-label="World map showing the route of the word"></svg>
+    <div class="load" id="load">Loading the map…</div>
+    <div class="legend"><span><i></i>passed down</span><span><i class="b"></i>borrowed</span><span><i class="c"></i>cousin words</span></div>
+    <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zfit" aria-label="Fit the word's journey">⤢</button></div>
+   </div>
+   <div class="time">
+    <button class="play" id="play" type="button" aria-label="Play"><svg viewBox="0 0 20 20" id="pico"><path d="M5 3l12 7-12 7z"/></svg></button>
+    <div class="track"><input type="range" id="t" min="0" max="1000" value="0" step="1" aria-label="Time"><div class="ticks" id="ticks"></div></div>
+    <div class="year" id="yr">—</div>
+   </div>
+  </section>
+  <aside id="side" aria-live="polite">
+   <h2 class="word" id="wd">…</h2>
+   <p class="sub" id="sub"></p>
+   <p class="note" id="note"></p>
+   <ol class="stops" id="stops"></ol>
+   <div id="cw"></div>
+   <p class="src">Routes come from <a href="https://en.wiktionary.org/">Wiktionary</a> (via kaikki.org). Places and dates are approximate: a language is drawn where it was mainly spoken, and the oldest, reconstructed languages (marked *) appear as soft areas. Starred words have been checked by hand.</p>
+  </aside>
+ </main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtY = y => y < 0 ? `${-y} BC` : y < 1000 ? `${y} AD` : `${y}`;
+const yearOf = y => { const r = Math.abs(y) >= 1000 ? 50 : 10; return Math.round(y / r) * r; };
+const svg = d3.select('#map'), fig = $('fig');
+const gMap = svg.append('g'), gTop = svg.append('g');
+let W = 0, H = 0, proj, path, land, WORDS = [], BY = new Map(), LANG = {}, cur = null, T = 0, playing = false, zt = d3.zoomIdentity, sched = 0;
+
+const zoom = d3.zoom().scaleExtent([1, 14]).on('zoom', e => { zt = e.transform; gMap.attr('transform', zt); draw(); });
+svg.call(zoom).on('dblclick.zoom', null);
+
+function size() {
+  W = fig.clientWidth; H = fig.clientHeight;
+  proj = d3.geoNaturalEarth1().rotate([-12, 0]).fitExtent([[8, 8], [W - 8, H - 8]], { type: 'Sphere' });
+  path = d3.geoPath(proj);
+  gMap.selectAll('*').remove();
+  gMap.append('path').attr('class', 'grat').attr('d', path(d3.geoGraticule10()));
+  if (land) gMap.append('path').attr('class', 'land').attr('d', path(land));
+  zoom.extent([[0, 0], [W, H]]).translateExtent([[-W * .2, -H * .2], [W * 1.2, H * 1.2]]);
+}
+const P = code => { const l = LANG[code]; const p = proj([l[2], l[1]]); return zt.apply(p); };
+const R = code => { const l = LANG[code]; if (!l[3]) return 0; const a = proj([l[2], l[1]]), b = proj([l[2], l[1] + l[3] / 111]); return Math.abs(a[1] - b[1]) * zt.k; };
+
+// curve from a (older) to b (newer); sampled so it can grow part-way
+function curve(a, b, bend) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
+  const c = [(a[0] + b[0]) / 2 - dy / d * d * bend, (a[1] + b[1]) / 2 + dx / d * d * bend];
+  const pts = [];
+  for (let i = 0; i <= 32; i++) { const t = i / 32, u = 1 - t; pts.push([u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]); }
+  return pts;
+}
+function taper(pts, w0, w1) {
+  const L = [], Rr = [];
+  pts.forEach((p, i) => {
+    const q = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 1, 0)];
+    const dx = q[0] - o[0], dy = q[1] - o[1], d = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * i / (pts.length - 1)) / 2;
+    L.push([p[0] - dy / d * w, p[1] + dx / d * w]); Rr.push([p[0] + dy / d * w, p[1] - dx / d * w]);
+  });
+  return 'M' + L.map(p => p.map(v => v.toFixed(1)).join(',')).join('L') + 'L' + Rr.reverse().map(p => p.map(v => v.toFixed(1)).join(',')).join('L') + 'Z';
+}
+const line = pts => 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join('L');
+
+// time axis: every date in the journey gets an equal share of the slider
+let stopsT = [];
+const s2y = s => { const n = stopsT.length - 1; if (n < 1) return stopsT[0] || 0; const x = s * n, i = Math.min(Math.floor(x), n - 1); return stopsT[i] + (stopsT[i + 1] - stopsT[i]) * (x - i); };
+const y2s = y => { const n = stopsT.length - 1; if (n < 1) return 0; for (let i = 0; i < n; i++) if (y <= stopsT[i + 1]) return (i + (y - stopsT[i]) / ((stopsT[i + 1] - stopsT[i]) || 1)) / n; return 1; };
+
+function draw() {
+  if (!cur || !proj) return;
+  const k = Math.min(1.6, .8 + zt.k * .2), N = cur.n, last = N.length - 1, out = [], lab = [];
+  // soft areas for reconstructed or widespread languages
+  N.forEach((n, i) => { const r = R(n[0]); if (r && T >= n[3]) { const p = P(n[0]); out.push(`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r.toFixed(1)}" fill="url(#soft${n[4] === 'bor' && i ? 'b' : ''})"/>`); } });
+  // cousins: thin branches to sister languages
+  cur.c.forEach(([l, f, at]) => {
+    const from = N[at]; if (!from || !LANG[l]) return;
+    const y0 = from[3], y1 = Math.max(cur.cy[l], y0 + 1), p = Math.max(0, Math.min(1, (T - y0) / (y1 - y0)));
+    if (p <= 0) return;
+    const pts = curve(P(from[0]), P(l), -.18).slice(0, Math.max(2, Math.round(33 * p)));
+    out.push(`<path d="${line(pts)}" fill="none" stroke="var(--cous)" stroke-width="${(1.3 * k).toFixed(2)}" stroke-linecap="round"/>`);
+    if (p >= 1) { const q = P(l); out.push(`<circle cx="${q[0]}" cy="${q[1]}" r="${3 * k}" fill="var(--cous)"/>`); lab.push({ p: q, c: 1, f, l: LANG[l][0] }); }
+  });
+  // the main root, oldest to newest
+  for (let i = last; i > 0; i--) {
+    const a = N[i], b = N[i - 1], p = Math.max(0, Math.min(1, (T - a[3]) / (b[3] - a[3])));
+    if (p <= 0) continue;
+    const A = P(a[0]), B = P(b[0]);
+    if (Math.hypot(A[0] - B[0], A[1] - B[1]) < 3) continue;
+    const pts = curve(A, B, .16).slice(0, Math.max(2, Math.round(33 * p)));
+    const w0 = (2 + 6 * i / last) * k, w1 = (2 + 6 * (i - 1) / last) * k;
+    if (a[4] === 'bor') out.push(`<path d="${line(pts)}" fill="none" stroke="var(--bor)" stroke-width="${(2.2 * k).toFixed(2)}" stroke-dasharray="${7 * k} ${5 * k}" stroke-linecap="round"/>`);
+    else out.push(`<path d="${taper(pts, w0, w0 + (w1 - w0) * p)}" fill="var(--root)"/>`);
+    if (p < 1) { const e = pts[pts.length - 1]; out.push(`<circle cx="${e[0]}" cy="${e[1]}" r="${4 * k}" fill="var(--tip)"/>`); }
+  }
+  // stops that have been reached
+  let newest = -1;
+  N.forEach((n, i) => { if (T >= n[3] && (newest < 0 || i < newest)) newest = i; });
+  N.forEach((n, i) => {
+    if (T < n[3]) return;
+    const p = P(n[0]), now = i === newest;
+    out.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${(now ? 6 : 4) * k}" fill="${now ? 'var(--tip)' : 'var(--sea)'}" stroke="${now ? 'var(--sea)' : (n[4] === 'bor' ? 'var(--bor)' : 'var(--root)')}" stroke-width="2"/>`);
+    lab.push({ p, f: n[1] || n[2] || '—', l: LANG[n[0]][0], now, i });
+  });
+  // labels: stops at nearly the same spot are stacked, newest last
+  const groups = [];
+  lab.forEach(o => { const g = groups.find(g => Math.hypot(g.p[0] - o.p[0], g.p[1] - o.p[1]) < 34); g ? g.items.push(o) : groups.push({ p: o.p, items: [o] }); });
+  const placed = [];
+  groups.forEach(g => {
+    g.items.sort((a, b) => (b.i ?? -1) - (a.i ?? -1));
+    const items = g.items.slice(-4), h = items.length * 34, wd = Math.max(...items.map(o => Math.max(o.f.length * 9, o.l.length * 7))) + 6;
+    const [px, py] = g.p, cands = [[1, -h / 2], [-1, -h / 2], [1, -h - 4], [1, 10], [-1, -h - 4], [-1, 10], [1, -h - 40], [1, 46]];
+    let best = null;
+    for (const [side, dy] of cands) {
+      const x0 = side > 0 ? px + 12 : px - 12 - wd, y0 = py + dy;
+      if (x0 < 4 || x0 + wd > W - 54 || y0 < 4 || y0 + h > H - 30) continue;
+      const box = { x0, x1: x0 + wd, y0, y1: y0 + h, side };
+      if (!placed.some(q => box.x0 < q.x1 && box.x1 > q.x0 && box.y0 < q.y1 && box.y1 > q.y0)) { best = box; break; }
+      best = best || box;
+    }
+    if (!best) best = { x0: Math.max(4, Math.min(W - 54 - wd, px + 12)), y0: Math.max(4, Math.min(H - 30 - h, py - h / 2)), side: 1 };
+    best.x1 = best.x0 + wd; best.y1 = best.y0 + h;
+    placed.push(best);
+    const x = best.side > 0 ? best.x0 : best.x1, anchor = best.side > 0 ? 'start' : 'end', y = best.y0 + 14;
+    out.push(`<g class="lbl">` + items.map((o, j) => `<text x="${x}" y="${y + j * 34}" text-anchor="${anchor}" class="${o.c ? 'c' : 'f'}${o.now ? ' now' : ''}">${esc(o.f)}</text><text x="${x}" y="${y + j * 34 + 15}" text-anchor="${anchor}">${esc(o.l)}</text>`).join('') + `</g>`);
+  });
+  gTop.html(out.join(''));
+  // side list follows the clock
+  $('stops').querySelectorAll('li').forEach(li => { const i = +li.dataset.i; li.classList.toggle('on', T >= N[i][3]); li.classList.toggle('cur', i === newest); });
+  $('yr').textContent = fmtY(yearOf(T));
+}
+
+function fit(animate) {
+  if (!cur) return;
+  const pts = [...cur.n.map(n => n[0]), ...cur.c.map(c => c[0])].filter(l => LANG[l]).map(l => { const p = proj([LANG[l][2], LANG[l][1]]); const r = LANG[l][3] ? Math.abs(p[1] - proj([LANG[l][2], LANG[l][1] + LANG[l][3] / 111])[1]) : 0; return [p, r]; });
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  pts.forEach(([p, r]) => { x0 = Math.min(x0, p[0] - r); y0 = Math.min(y0, p[1] - r); x1 = Math.max(x1, p[0] + r); y1 = Math.max(y1, p[1] + r); });
+  const padX = Math.min(220, W * .28), padY = 90;
+  const k = Math.max(1, Math.min(8, (W - padX * 1.6) / Math.max(1, x1 - x0), (H - padY * 2) / Math.max(1, y1 - y0)));
+  const t = d3.zoomIdentity.translate(W / 2 - k * (x0 + x1) / 2 + padX * .25, H / 2 - k * (y0 + y1) / 2).scale(k);
+  (animate ? svg.transition().duration(900).ease(d3.easeCubicInOut) : svg).call(zoom.transform, t);
+}
+
+function show(w, fromHash) {
+  const r = BY.get(w);
+  if (!r) { $('msg').textContent = `“${w}” isn't in the first 1,000 words yet.`; return; }
+  $('msg').textContent = ''; stop();
+  cur = r; cur.cy = {};
+  cur.c.forEach(([l, , at]) => { const y0 = cur.n[at] ? cur.n[at][3] : 0; cur.cy[l] = Math.max(Math.min(LANG[l][4] ?? 1800, cur.n[0][3]), y0 + 100); });
+  const ys = [...new Set([...r.n.map(n => n[3]), ...Object.values(cur.cy)])].sort((a, b) => a - b);
+  stopsT = ys;
+  $('wd').textContent = r.w;
+  const old = r.n[r.n.length - 1];
+  $('sub').textContent = `${r.s ? '★ Checked by hand · ' : ''}${r.n.length - 1} steps back to ${LANG[old[0]][0]}, about ${fmtY(yearOf(old[3]))}`;
+  $('note').textContent = r.note || '';
+  $('note').hidden = !r.note;
+  $('stops').innerHTML = r.n.map((n, i) => `<li data-i="${i}"><span class="yr">${fmtY(yearOf(n[3]))}</span><span class="dot${n[4] === 'bor' ? ' b' : ''}"></span><span><span class="fm">${esc(n[1] || '—')}${n[2] ? `<em>${esc(n[2])}</em>` : ''}</span><br><span class="ln">${esc(LANG[n[0]][0])}${n[4] === 'bor' ? ' · <b>borrowed from here</b>' : ''}</span></span></li>`).reverse().join('');
+  $('cw').innerHTML = r.c.length ? `<h3>Cousins that grew from the same root</h3><div class="cous">${r.c.map(([l, f]) => `<span><b>${esc(f)}</b>${esc(LANG[l] ? LANG[l][0] : l)}</span>`).join('')}</div>` : '';
+  $('ticks').innerHTML = r.n.map(n => `<span style="left:${(y2s(n[3]) * 100).toFixed(2)}%"></span>`).join('');
+  document.querySelectorAll('.stars button').forEach(b => b.setAttribute('aria-pressed', b.textContent === r.w));
+  if (location.hash !== '#' + r.w) history.replaceState(null, '', '#' + r.w);
+  T = stopsT[0]; $('t').value = 0;
+  fit(true); draw();
+  setTimeout(play, 700);
+}
+
+// playback
+let last = 0;
+function frame(ts) {
+  if (!playing) return;
+  const dt = last ? (ts - last) / 1000 : 0; last = ts;
+  const n = Math.max(1, stopsT.length - 1);
+  let s = y2s(T) + dt / (1.7 * n);
+  if (s >= 1) { s = 1; T = s2y(1); $('t').value = 1000; draw(); stop(); return; }
+  T = s2y(s); $('t').value = Math.round(s * 1000); draw();
+  requestAnimationFrame(frame);
+}
+function play() { if (playing) return; if (y2s(T) >= .999) T = stopsT[0]; playing = true; last = 0; $('pico').innerHTML = '<path d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z"/>'; $('play').setAttribute('aria-label', 'Pause'); requestAnimationFrame(frame); }
+function stop() { playing = false; $('pico').innerHTML = '<path d="M5 3l12 7-12 7z"/>'; $('play').setAttribute('aria-label', 'Play'); }
+$('play').onclick = () => playing ? stop() : play();
+$('t').oninput = e => { stop(); T = s2y(e.target.value / 1000); draw(); };
+$('stops').onclick = e => { const li = e.target.closest('li'); if (!li) return; stop(); T = cur.n[+li.dataset.i][3]; $('t').value = Math.round(y2s(T) * 1000); draw(); };
+$('zin').onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1.6);
+$('zout').onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.6);
+$('zfit').onclick = () => fit(true);
+$('find').onsubmit = e => { e.preventDefault(); const w = $('q').value.trim().toLowerCase(); if (w) show(w); };
+$('q').oninput = e => { const w = e.target.value.trim().toLowerCase(); if (BY.has(w) && cur?.w !== w) show(w); };
+$('rand').onclick = () => show(WORDS[Math.floor(Math.random() * WORDS.length)].w);
+$('stars').onclick = e => { const b = e.target.closest('button'); if (b) show(b.textContent); };
+window.addEventListener('hashchange', () => { const w = decodeURIComponent(location.hash.slice(1)); if (w && w !== cur?.w) show(w, true); });
+
+const ro = new ResizeObserver(() => { const w = fig.clientWidth, h = fig.clientHeight; if (w === W && h === H) return; size(); if (cur) { fit(false); draw(); } });
+
+Promise.all(['data/land.json', 'data/languages.json', 'data/words.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+  .then(([topo, langs, words]) => {
+    land = topojson.feature(topo, topo.objects.land);
+    LANG = langs; WORDS = words; words.forEach(w => BY.set(w.w, w));
+    $('all').innerHTML = words.map(w => `<option value="${esc(w.w)}">`).join('');
+    $('stars').insertAdjacentHTML('beforeend', words.filter(w => w.s).map(w => `<button type="button" aria-pressed="false">${esc(w.w)}</button>`).join(''));
+    $('load').remove();
+    svg.insert('defs', ':first-child').html(`<radialGradient id="soft"><stop offset="0" stop-color="var(--root)" stop-opacity=".28"/><stop offset="1" stop-color="var(--root)" stop-opacity="0"/></radialGradient><radialGradient id="softb"><stop offset="0" stop-color="var(--bor)" stop-opacity=".22"/><stop offset="1" stop-color="var(--bor)" stop-opacity="0"/></radialGradient>`);
+    size(); ro.observe(fig);
+    const h = decodeURIComponent(location.hash.slice(1));
+    show(BY.has(h) ? h : 'tea', true);
+  })
+  .catch(err => { $('load').textContent = 'The word data could not be loaded. Try reloading the page.'; console.error(err); });
+}
+</script>
+</body>
+</html>
