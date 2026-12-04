@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Waiting Game · Sacha Nielsen</title>
+<meta name="description" content="Move £10,000 between world shares, US shares, UK homes, bonds, gold, savings and cash over 20 hidden years of real history, and try to beat simply holding world shares.">
+<meta property="og:title" content="The Waiting Game">
+<meta property="og:description" content="Move £10,000 between world shares, US shares, UK homes, bonds, gold, savings and cash over 20 hidden years of real history, and try to beat simply holding world shares.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314202e'/%3E%3Cpath d='M12 44 L24 34 L32 38 L52 18' stroke='%23338ced' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow column on cool chart-paper. Pickers, then the game panel (the only raised object), then the time dial. Almost no prose. */
+:root{
+  --page:#eef1f5; --surface:#ffffff; --ink:#14202e; --ink-2:#55616f;
+  --grid:#e3e8ee; --axis:#b9c2cd; --ctx:#9aa7b6;
+  --market:#257de0; --bond:#f47230; --gold:#b98200; --home:#009e7e; --save:#6a4ce2; --coin:#7d8a99; --usa:#d9488a; --loss:#dc3c3d;
+  --edge:rgba(20,32,46,.12); --btn-fg:#ffffff;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --page:#0c121c; --surface:#151e2d; --ink:#e8edf3; --ink-2:#9aa6b4;
+    --grid:#243044; --axis:#3b4a61; --ctx:#5f6f85;
+    --market:#338ced; --bond:#e76624; --gold:#d28e05; --home:#00a888; --save:#9887ef; --coin:#8794a6; --usa:#e24d8b; --loss:#eb6263;
+    --edge:rgba(255,255,255,.12); --btn-fg:#0c121c; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#0c121c; --surface:#151e2d; --ink:#e8edf3; --ink-2:#9aa6b4;
+  --grid:#243044; --axis:#3b4a61; --ctx:#5f6f85;
+  --market:#338ced; --bond:#e76624; --gold:#d28e05; --home:#00a888; --save:#9887ef; --coin:#8794a6; --usa:#e24d8b; --loss:#eb6263;
+  --edge:rgba(255,255,255,.12); --btn-fg:#0c121c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--page);color:var(--ink);font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px;display:flex;flex-direction:column;gap:22px}
+.wrap[data-a="eq"]{--a:var(--market)} .wrap[data-a="bd"]{--a:var(--bond)} .wrap[data-a="au"]{--a:var(--gold)} .wrap[data-a="hs"]{--a:var(--home)} .wrap[data-a="sv"]{--a:var(--save)} .wrap[data-a="cp"]{--a:var(--coin)} .wrap[data-a="us"]{--a:var(--usa)}
+h1{font:800 clamp(2.1rem,7vw,3.6rem)/1 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font:800 clamp(1.4rem,4.4vw,2rem)/1.05 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0}
+.k{font:500 .7rem/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.sub{font:500 .95rem/1.3 var(--mono);color:var(--ink-2)}
+.small{font-size:.86rem;color:var(--ink-2)}
+.stack{display:flex;flex-direction:column;gap:10px;min-width:0}
+
+.pick{display:flex;flex-direction:column;gap:8px;min-width:0}
+.row{display:flex;gap:6px;align-items:center;min-width:0}
+.chips{display:flex;gap:6px;overflow-x:auto;min-width:0;padding:3px;margin:-3px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{font:500 .92rem/1 var(--body);padding:10px 14px;border-radius:999px;border:1px solid var(--axis);background:transparent;color:var(--ink);white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip i{width:10px;height:10px;border-radius:50%;display:block}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--btn-fg);border-color:var(--ink)}
+.chip:disabled{opacity:.35;cursor:not-allowed}
+.chip.big{font-size:1rem;padding:12px 18px;font-weight:600}
+select{font:500 .92rem/1 var(--body);padding:9px 8px;border-radius:999px;border:1px solid var(--axis);background:var(--surface);color:var(--ink);max-width:9.5rem;flex:none}
+select.on{background:var(--ink);color:var(--btn-fg);border-color:var(--ink)}
+
+.panel{background:var(--surface);border:1px solid var(--edge);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px -18px rgba(20,32,46,.35);min-width:0}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+.duel div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.duel b{font:500 clamp(1.25rem,5vw,1.9rem)/1.05 var(--mono);font-variant-numeric:tabular-nums}
+.key{display:inline-block;width:18px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.key.you{height:4px;background:var(--ink)} .key.day{height:3px;background:var(--market)}
+.badge{font:500 clamp(1.05rem,4.2vw,1.5rem)/1 var(--mono);padding:9px 12px;border-radius:10px;border:2px solid var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.badge.win{background:var(--ink);color:var(--btn-fg)}
+.plot{position:relative;width:100%;min-width:0}
+.plot svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-height:54px}
+button.act{font:600 1.05rem/1 var(--body);border-radius:10px;padding:16px 26px;border:1.5px solid var(--ink);cursor:pointer;background:transparent;color:var(--ink)}
+button.act.primary{background:var(--ink);color:var(--btn-fg)}
+button.act:hover,.chip:not(:disabled):hover{filter:brightness(1.12)}
+button.act:active{transform:translateY(1px)}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--market);outline-offset:2px}
+.meta{font:500 .82rem/1.3 var(--mono);color:var(--ink-2)}
+.tally{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;border-top:1px solid var(--grid);padding-top:12px;font:500 .92rem/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.tally span b{font-weight:500;color:var(--ink-2);margin-right:5px}
+.mini{font:500 .8rem/1 var(--body);padding:6px 10px;border-radius:8px;border:1px solid var(--axis);background:transparent;color:var(--ink);cursor:pointer;margin-left:auto}
+
+figure{margin:0;background:var(--surface);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.dialhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.dialhead svg{width:54px;height:54px;display:block}
+.yy-dark{fill:var(--ink)} .yy-light{fill:var(--surface)} .yy-ring{fill:none;stroke:var(--ink);stroke-width:3}
+.dial{display:flex;flex-direction:column;gap:6px;min-width:0}
+.dial label{font:500 1rem/1.3 var(--body)}
+.dial output{font:500 1.05rem var(--mono);background:var(--page);border-radius:6px;padding:1px 7px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--ink);height:30px;margin:0}
+dl{margin:0}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.readout div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.readout dd{margin:0;font:500 1.02rem/1.2 var(--mono);font-variant-numeric:tabular-nums}
+details{font-size:.88rem;color:var(--ink-2)}
+summary{cursor:pointer;width:max-content;max-width:100%}
+details ul{margin:10px 0 0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px;max-width:68ch}
+
+.t{font:500 11px var(--mono);fill:var(--ink-2)}
+.t.strong{fill:var(--ink)}
+.g{stroke:var(--grid);stroke-width:1;fill:none}
+.ax{stroke:var(--axis);stroke-width:1;fill:none}
+.ax.ink{stroke:var(--ink)}
+.ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ln.past{opacity:.4} .ln.you{stroke:var(--ink);stroke-width:3.5} .ln.case{stroke:var(--surface);stroke-width:7}
+.area{fill:var(--a);fill-opacity:.1;stroke:none}
+.f-as{fill:var(--a)} .f-ink{fill:var(--ink)} .f-surface{fill:var(--surface)}
+.ring{stroke:var(--surface);stroke-width:2}
+.tk{stroke-width:2;opacity:.6;fill:none}
+.tk.gain{stroke:var(--market)} .tk.lose{stroke:var(--loss)}
+.tk.hot{opacity:1;stroke-width:3;stroke:var(--ink)}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:8px 10px;font:500 .78rem/1.45 var(--mono);box-shadow:0 8px 24px -10px rgba(0,0,0,.45);max-width:260px}
+#tip b{font-weight:500;color:var(--ink-2)}
+@media (max-width:600px){
+  .wrap{gap:18px;padding-block:16px 44px}
+  .panel,figure{padding:13px}
+  .duel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .badge{grid-column:1 / -1;justify-self:start}
+  .readout{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .controls .act{flex:1 1 auto}
+}
+
+/* asset tiles: legend, live value and the control for moving your money */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:10px;border:1.5px solid var(--axis);background:transparent;color:var(--ink);cursor:pointer;font:600 .98rem/1.1 var(--body);min-width:0;text-align:left}
+.tile i{width:11px;height:11px;border-radius:50%;flex:none}
+.tile span{flex:1 1 auto;min-width:0}
+.tile b{font:500 .9rem/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.tile[aria-pressed="true"]{background:var(--ink);color:var(--btn-fg);border-color:var(--ink)}
+.tile[aria-pressed="true"] b{color:var(--btn-fg)}
+.tile:disabled{opacity:.35;cursor:not-allowed}
+.tile:not(:disabled):hover{filter:brightness(1.12)}
+.rank{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px 10px;align-items:center;border-top:1px solid var(--grid);padding-top:12px}
+.rank .nm{font:500 .92rem/1.1 var(--body)} .rank .me{font-weight:600}
+.rank .tr{height:16px;display:flex}
+.rank .tr span{display:block;border-radius:0 4px 4px 0;min-width:2px}
+.rank .v{font:500 .9rem/1 var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+@media (max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:10px}}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.rank .lg{grid-column:1 / -1;font:500 .78rem/1.2 var(--mono);color:var(--ink-2);display:flex;gap:16px;flex-wrap:wrap}
+.rank .lg i{display:inline-block;width:14px;background:var(--ink);margin-right:6px;vertical-align:middle;border-radius:2px}
+.rank .lg i.a{height:9px} .rank .lg i.b{height:5px;opacity:.45}
+.rank .tr{flex-direction:column;gap:2px;height:auto}
+.rank .tr span{height:10px} .rank .tr span.po{height:5px;opacity:.45}
+.rank .v small{display:block;font-size:.78rem;color:var(--ink-2);margin-top:2px}
+.ln.dim{opacity:.16} .ln.on{stroke-width:4;opacity:1} .ln.past.on{opacity:.75;stroke-width:3}
+.lab{font:600 12.5px var(--body);fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
+.tile.hi{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--c)}
+#game-svg{cursor:pointer}
+.rank .tr span.in{height:6px;opacity:.6} .rank .tr span.po{height:4px;opacity:.3}
+.rank .lg i.b{height:6px;opacity:.6} .rank .lg i.c{height:4px;opacity:.3}
+.costs p{margin:10px 0;max-width:68ch}
+.tablebox{overflow-x:auto}
+table{border-collapse:collapse;font-size:.9rem;color:var(--ink)}
+th,td{padding:5px 10px 5px 0;text-align:left;white-space:nowrap}
+th{font:500 .68rem/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+td:first-child,th:first-child{position:sticky;left:0;background:var(--page);padding-right:12px;font-weight:500}
+td input{width:3.9rem;font:500 .95rem var(--mono);padding:6px;border:1px solid var(--axis);border-radius:6px;background:var(--surface);color:var(--ink)}
+.chip i.dash{width:18px;height:0;border-top:2px dashed currentColor;border-radius:0}
+.ln.ms{stroke:var(--ink-2);stroke-dasharray:6 4}
+.lab.sm{font-weight:500;font-size:11.5px;fill:var(--ink-2)}
+.glow{animation:glowburst 1.6s ease-out 1,glowsoft 2.6s ease-in-out 1.6s infinite}
+.glowonce{animation:glowburst 1.8s ease-out 1}
+.glowtext{animation:textburst 2.2s ease-out 1}
+@keyframes glowburst{
+  0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--market) 95%,transparent),0 0 38px 14px color-mix(in srgb,var(--market) 90%,transparent)}
+  100%{box-shadow:0 0 0 26px transparent,0 0 12px 2px color-mix(in srgb,var(--market) 40%,transparent)}
+}
+@keyframes glowsoft{
+  0%,100%{box-shadow:0 0 10px 1px color-mix(in srgb,var(--market) 35%,transparent)}
+  50%{box-shadow:0 0 18px 4px color-mix(in srgb,var(--market) 55%,transparent)}
+}
+@keyframes textburst{
+  0%{color:var(--ink);text-shadow:0 0 16px var(--market),0 0 6px var(--market)}
+  60%{color:var(--ink);text-shadow:0 0 8px color-mix(in srgb,var(--market) 60%,transparent)}
+  100%{text-shadow:0 0 0 transparent}
+}
+@media (prefers-reduced-motion:reduce){.glow{animation:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--market) 50%,transparent),0 0 18px 4px color-mix(in srgb,var(--market) 60%,transparent)}.glowonce,.glowtext{animation:none}}
+</style>
+<style>
+html{-webkit-text-size-adjust:100%}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+.sitefoot{max-width:820px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px));font:500 .9rem/1 var(--body)}
+.sitefoot a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--axis);padding-bottom:2px}
+.sitefoot a:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+
+
+<div class="wrap" id="root" data-a="cp">
+  <header class="stack">
+    <h1>Move your money. Beat world shares.</h1>
+    <p class="sub">£10,000 · 20 years · dates hidden</p>
+  </header>
+
+  <section class="panel" aria-label="The game">
+    <div class="duel">
+      <div><span class="k"><i class="key you"></i>Your money · <span id="you-state">in cash</span></span><b id="c-you">£10,000</b></div>
+      <div><span class="k"><i class="key day"></i>Target · just hold world shares</span><b id="c-day">£10,000</b></div>
+      <span class="badge" id="badge" role="status" hidden></span>
+    </div>
+    <div class="seg" role="group" aria-label="What to count"><button type="button" class="chip" id="m-p" aria-pressed="false">Price only</button><button type="button" class="chip" id="m-t" aria-pressed="false">+ dividends, rent, interest</button><button type="button" class="chip" id="m-r" aria-pressed="true">After costs and tax</button></div>
+    <div class="plot" id="game-plot"><svg id="game-svg" role="img" aria-label="Every asset and your money over 20 hidden years"></svg></div>
+    <div class="stack">
+      <span class="k" id="hint">Point at a line or tile to highlight it · tap a tile to move your money</span>
+      <div class="tiles" id="tiles" role="group" aria-label="Where your money is"></div>
+      <div class="seg"><button type="button" class="chip" id="ms-toggle" aria-pressed="false"><i class="dash"></i>Compare with UK money supply</button></div>
+    </div>
+    <div class="controls">
+      <button class="act primary glow" id="btn-start" type="button">▶ Start</button>
+      <button class="act glow" id="btn-pause" type="button" hidden>⏸ Pause</button>
+      <button class="act" id="btn-skip" type="button" hidden>Skip to the end ⏩</button>
+      <button class="act primary glow" id="btn-next" type="button" hidden>Again ▸</button>
+      <span class="meta" id="g-meta" aria-live="polite"></span>
+    </div>
+    <div class="seg" id="speed" role="group" aria-label="Clock speed" style="align-items:center"><span class="k">Clock</span><button type="button" class="chip" data-s="0.35" aria-pressed="false">Slow</button><button type="button" class="chip" data-s="0.8" aria-pressed="true">Normal</button><button type="button" class="chip" data-s="1.8" aria-pressed="false">Fast</button></div>
+    <div class="rank" id="rank" hidden></div>
+    <div class="tally" id="tally"></div>
+  </section>
+
+  <details class="costs">
+    <summary>Costs and tax used (change them)</summary>
+    <p class="small">Only the "After costs and tax" view uses these. They are rough figures for a UK investor today: shares, bonds, gold and savings held tax-free in an ISA or pension, and homes as a buy-to-let. Change any number and the chart updates.</p>
+    <div class="tablebox"><table id="cost-table"></table></div>
+    <button type="button" class="mini" id="cost-reset" style="margin:10px 0 0">Reset to my starting figures</button>
+  </details>
+
+  <figure>
+    <div class="dialhead">
+      <svg viewBox="0 0 100 100" role="img" aria-label="Yin and yang: risk and time">
+        <g id="yy-g">
+          <circle class="yy-light" cx="50" cy="50" r="46"/>
+          <path class="yy-dark" d="M50 4 A46 46 0 0 1 50 96 A23 23 0 0 1 50 50 A23 23 0 0 0 50 4 Z"/>
+          <circle class="yy-dark" cx="50" cy="27" r="6"/><circle class="yy-light" cx="50" cy="73" r="6"/>
+        </g>
+        <circle class="yy-ring" cx="50" cy="50" r="46"/>
+      </svg>
+      <div class="stack">
+        <h2>Risk needs a time frame</h2>
+        <div class="dial"><label for="hold">Hold <span id="hold-asset">cash</span> for <output id="o-hold">1 year</output></label><input type="range" id="hold" min="1" max="40" step="1" value="1"></div>
+      </div>
+    </div>
+    <div class="plot" id="dial-plot"><svg id="dial-svg" role="img" aria-label="Every historical result for this holding period"></svg></div>
+    <dl class="readout">
+      <div><dt class="k">Lost money</dt><dd id="d-loss"></dd></div>
+      <div><dt class="k">Worst</dt><dd id="d-worst"></dd></div>
+      <div><dt class="k">Typical</dt><dd id="d-med"></dd></div>
+      <div><dt class="k">Best</dt><dd id="d-best"></dd></div>
+    </dl>
+    <p class="small">One line per start year. Red lost money, blue made money. Amounts are what £10,000 became. Tap an asset above to change it.</p>
+  </figure>
+
+  <details>
+    <summary>About the data</summary>
+    <ul>
+      <li>Everything is in pounds and in buying power: UK inflation is taken out.</li>
+      <li>Three views. Price only is just what the thing is worth. The second adds dividends, rent and interest, reinvested. The third then takes off running costs, buying and selling costs, and tax.</li>
+      <li>In the third view the buying and selling cost is charged each time you move into an asset, so its line starts below £10,000. Tax on gains is charged on the rise in pounds, inflation included, which is how UK tax works.</li>
+      <li>The costs and tax are today's rough figures applied to the whole of history. Real rates changed a great deal over 150 years and depend on your own situation, so treat that view as an illustration and change the numbers to suit.</li>
+      <li>World shares are the stock markets of 16 rich countries, weighted by the size of each economy and converted into pounds. It leaves out markets that were wiped out, such as Russia in 1917 and China in 1949, and it is not the exact fund you would buy today. US shares are the American market converted into pounds.</li>
+      <li>UK homes are a national average of house prices plus rent. You could not buy that average, so homes look smoother than they were.</li>
+      <li>UK bonds are British government bonds (gilts). Gold is the gold price in pounds. Bond prices without interest are estimated by taking the yield off each year's return.</li>
+      <li>Cash is money earning no interest, so its line is simply UK inflation eating it. Savings is cash earning the UK bank rate of the time.</li>
+      <li>Money supply is UK broad money: notes and coins plus bank deposits. It is shown after inflation like everything else, and you cannot invest in it. It is a yardstick. A line that keeps level with it has kept pace with the amount of money created.</li>
+      <li>Prices are yearly, from 1871 to 2020. Game rounds only use stretches where all seven have records.</li>
+      <li>The past is not a promise, and this is not financial or tax advice.</li>
+      <li>Sources: Jordà-Schularick-Taylor Macrohistory Database (release 6); monthly gold prices from the datahub gold-prices set.</li>
+    </ul>
+  </details>
+</div>
+
+<footer class="sitefoot"><a href="/">← Sacha Nielsen</a></footer>
+<div id="tip" hidden></div>
+
+<script>
+const DATA={"y0":1871,"m":{"UK":{"eq":[320,82,-51,78,65,26,56,105,335,132,167,-32,21,22,132,130,17,75,93,-26,42,42,-30,96,106,100,67,106,85,17,62,74,3,166,143,114,-110,150,138,9,41,31,-28,-56,34,-49,-232,-60,-14,-262,119,392,270,109,42,244,308,280,-78,-186,-233,267,297,-16,270,224,-199,28,129,36,-72,106,152,102,128,167,97,-247,375,87,242,-10,79,472,162,-14,-86,304,315,77,143,-121,118,28,17,-77,324,158,-11,-76,12,298,-64,-325,232,110,-174,81,-86,2,67,149,298,270,190,407,-101,176,333,-253,76,161,211,-19,181,61,198,203,243,4,-168,-254,166,98,184,78,68,-182,114,97,-80,90,216,83,72,226,100,25,98,77],"hs":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,100,107,94,41,138,14,-71,40,1,-57,-43,216,-68,124,141,5,-84,-16,-90,133,-68,32,46,-95,-182,111,264,149,90,144,204,-11,-48,-123,34,104,-36,47,16,68,76,-8,38,16,null,null,null,null,null,null,null,205,-80,99,13,36,-100,-1,10,49,106,39,57,65,105,122,72,99,78,90,53,77,76,58,31,71,287,285,-35,-111,-20,-38,118,193,87,-22,-15,107,85,80,141,169,242,180,-50,-53,-44,-8,47,25,1,89,104,103,171,129,203,206,164,61,48,81,-47,-94,50,-35,3,37,112,93,88,41,29,14,42],"bd":[31,-29,13,64,78,36,52,46,113,14,47,35,32,46,69,52,47,2,24,10,18,47,43,102,72,72,23,0,-70,-53,-21,19,-32,44,32,-11,-12,31,13,-22,1,-22,-9,48,-81,-325,-177,-75,-168,-197,274,348,109,81,0,37,98,62,-7,164,39,441,54,277,-38,-4,-122,-37,-18,-7,-2,-41,-38,29,117,74,-199,-65,-114,1,-172,-102,99,37,-145,-77,-98,138,4,-78,-108,197,15,-54,1,2,1,-61,-52,-29,160,-106,-166,-272,109,-15,266,-93,-65,34,-16,420,28,-5,143,89,142,30,28,12,102,151,198,-122,145,52,147,193,-54,89,17,88,7,52,63,-28,38,119,-36,66,133,10,-85,139,7,64,10,-3,39,48],"au":[9,-42,-48,58,-12,34,76,61,54,-27,14,-18,9,27,30,15,7,-11,-14,0,-6,-6,9,16,8,9,-13,0,-12,-48,-6,0,-4,2,-5,1,-11,-6,-6,-9,-1,-30,3,-6,-79,-155,-201,-180,27,85,37,15,63,12,-90,1,25,3,10,29,-75,611,76,108,25,-20,-30,-3,59,-25,-143,-67,-33,-26,-1,303,121,-234,131,-4,-33,-188,-43,-13,-59,-76,-63,-4,-5,-12,-33,-32,-25,-29,-45,-34,134,137,-194,-5,-4,509,545,470,-285,-9,-72,133,797,-43,-148,186,-75,-8,-232,151,-51,-141,45,-282,-80,98,139,-80,3,-150,-210,-11,-16,29,35,69,92,-10,268,59,221,348,226,227,143,-21,-322,22,-57,287,-31,27,125,217],"sv":[12,-8,13,69,49,22,31,56,64,-7,40,24,35,52,53,38,29,17,13,35,19,10,28,30,18,18,3,24,25,-14,26,30,30,29,22,40,32,18,18,22,28,6,48,32,-79,-109,-163,-151,-60,-80,144,193,92,41,38,54,68,45,62,54,82,42,27,7,-1,-1,-27,-10,-14,-135,-88,-57,-23,-17,-18,-25,-61,-67,-22,-33,-78,-76,-13,-5,-13,-2,9,16,28,41,18,0,15,13,16,20,35,29,23,5,-35,-16,0,-38,-102,-39,-63,10,15,0,10,30,44,48,64,68,58,58,76,67,31,45,26,31,36,33,46,52,37,50,35,26,22,31,24,23,31,7,-16,-27,-38,-24,-22,-11,4,-5,-22,-18,-11,-9],"cp":[-14,-45,-30,34,19,3,7,22,46,-29,11,-10,5,28,31,16,5,-7,-14,-2,-7,-4,7,20,10,3,-15,-3,-7,-49,-5,0,-4,2,-4,0,-12,-5,-5,-9,-1,-29,4,3,-111,-153,-201,-180,-92,-133,94,163,64,7,-3,8,25,3,9,29,45,27,21,0,-7,-7,-33,-16,-27,-144,-97,-66,-33,-26,-27,-30,-65,-71,-27,-38,-83,-96,-35,-22,-48,-49,-37,-28,-6,-8,-31,-40,-21,-31,-41,-38,-22,-38,-49,-61,-86,-67,-85,-136,-185,-135,-130,-70,-102,-132,-106,-75,-47,-41,-47,-32,-31,-36,-50,-65,-70,-41,-24,-19,-26,-23,-18,-15,-13,-8,-12,-12,-13,-13,-20,-23,-23,-35,-21,-32,-43,-28,-25,-14,0,-7,-26,-24,-18,-9],"eqp":[250,24,-108,14,8,-30,4,52,281,86,118,-76,-26,-27,83,82,-27,29,46,-67,-4,-1,-73,51,63,54,29,64,46,-27,16,27,-39,122,99,60,-157,102,93,-36,-6,-17,-72,-106,-8,-99,-279,-121,-66,-314,56,329,208,56,-19,175,251,228,-119,-231,-284,193,245,-58,224,174,-240,-18,75,-15,-118,57,105,59,92,126,51,-281,310,27,180,-62,25,406,112,-57,-128,254,270,41,108,-152,81,-6,-19,-113,279,121,-44,-107,-22,260,-94,-357,181,69,-208,35,-127,-38,20,98,250,225,154,372,-124,142,298,-275,45,130,182,-42,155,38,176,184,225,-11,-182,-270,139,73,157,54,44,-208,81,71,-105,57,185,58,46,194,74,1,68,55],"hsp":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,59,67,57,6,104,-17,-103,5,-34,-93,-83,173,-104,82,104,-29,-118,-55,-131,91,-102,0,18,-121,-206,69,216,109,54,110,173,-39,-77,-155,-5,63,-76,3,-28,22,31,-50,-7,-28,null,null,null,null,null,null,null,168,-109,62,-23,0,-134,-45,-40,-3,50,-16,-3,2,42,60,22,49,30,45,9,32,31,15,-12,28,244,250,-62,-139,-53,-71,83,157,53,-56,-53,68,46,40,102,131,208,150,-76,-83,-78,-48,5,-19,-45,41,56,57,127,88,166,174,136,36,25,58,-69,-118,24,-61,-25,10,84,66,63,18,7,-8,19],"bdp":[-1,-60,-19,30,45,4,20,14,80,-16,16,7,2,17,41,23,19,-25,-2,-16,-9,20,16,75,46,49,3,-20,-90,-73,-46,-7,-58,16,4,-39,-40,1,-16,-51,-30,-52,-42,14,-112,-357,-211,-113,-208,-237,216,288,62,38,-44,-8,51,17,-52,117,-7,394,15,243,-69,-33,-150,-70,-51,-39,-33,-70,-67,-1,86,46,-224,-91,-145,-30,-204,-137,58,-3,-180,-117,-143,89,-46,-126,-161,138,-44,-108,-57,-60,-66,-126,-123,-113,75,-190,-250,-366,-14,-142,143,-207,-173,-64,-123,300,-84,-103,46,-8,51,-60,-58,-75,1,55,108,-197,66,-28,68,123,-109,41,-32,38,-42,4,16,-71,-3,75,-81,22,93,-27,-113,108,-24,40,-3,-15,24,39],"us":[null,85,-108,166,17,-82,34,186,564,206,99,6,-20,-106,292,144,-14,8,63,-94,215,56,-147,41,57,25,153,232,91,133,195,55,-143,304,193,76,-297,426,182,-82,58,50,-88,-43,242,-76,-389,21,169,-141,188,284,65,306,172,140,384,377,-23,-208,-331,152,290,-181,489,335,-326,192,98,-102,-229,77,228,165,337,191,176,-178,441,166,215,-44,-41,443,265,-18,-149,358,133,-14,256,-132,198,132,74,-113,370,116,-164,-37,-27,234,-228,-363,303,260,-269,-60,-30,49,92,292,305,259,-2,175,-233,184,393,-239,168,368,94,-66,356,100,327,227,234,13,-114,-290,88,28,177,-21,19,-188,137,140,-9,114,210,204,75,240,58,186,28,91],"usp":[null,24,-170,87,-49,-153,-23,127,503,155,44,-46,-77,-166,235,101,-59,-35,21,-136,168,12,-192,-8,13,-17,111,190,54,86,149,13,-186,257,153,34,-341,366,133,-127,6,-1,-140,-95,188,-126,-446,-48,104,-201,118,214,3,239,118,85,325,329,-65,-255,-390,73,236,-219,437,281,-372,146,46,-156,-287,14,166,111,288,138,114,-226,348,85,146,-93,-94,382,221,-53,-185,315,99,-47,221,-160,162,99,43,-144,329,84,-192,-69,-56,202,-254,-395,251,213,-304,-107,-79,3,37,231,251,204,-38,137,-260,144,350,-266,133,331,65,-92,326,78,306,211,219,1,-126,-302,71,12,157,-38,0,-213,115,120,-29,90,187,182,53,214,38,164,9,71],"ms":[87,-9,-30,68,51,6,-47,-30,55,-33,51,22,1,33,51,20,18,28,13,31,20,0,-3,45,68,48,11,12,41,-32,-17,30,-34,1,19,32,-6,23,9,19,12,0,63,149,-44,-29,-69,23,47,-81,57,53,47,6,-4,23,51,45,11,80,14,136,37,28,53,66,-4,-24,26,-66,55,27,77,86,49,102,-28,-45,-15,0,-83,-70,13,29,-55,-20,0,15,50,13,-1,5,54,44,50,24,99,43,-1,51,63,136,118,-41,-87,-32,-1,72,28,18,20,41,79,89,94,120,131,129,122,47,-14,-8,19,27,69,69,98,73,26,70,51,55,51,58,76,75,81,1,-7,-8,-29,23,11,29,38,65,21,2,20,128]}}};
+(function(){
+"use strict";
+const RAW=DATA.m.UK,Y0=DATA.y0,STAKE=10000,H=20,CTX=10,N=RAW.eq.length;
+const X={};Object.keys(RAW).forEach(a=>{X[a]=RAW[a].map(v=>v==null?null:Math.max(-.999,v/1000));});
+const AS={eq:"World shares",us:"US shares",hs:"UK homes",bd:"UK bonds",au:"Gold",sv:"Savings",cp:"Cash"};
+const LOW={eq:"world shares",us:"US shares",hs:"UK homes",bd:"UK bonds",au:"gold",sv:"savings",cp:"cash"};
+const AKEYS=["eq","us","hs","bd","au","sv","cp"];
+const COL={eq:"var(--market)",us:"var(--usa)",hs:"var(--home)",bd:"var(--bond)",au:"var(--gold)",sv:"var(--save)",cp:"var(--coin)"};
+const PK={eq:"eqp",us:"usp",hs:"hsp",bd:"bdp",au:"au",sv:"cp",cp:"cp"};
+const MODES=["p","t","r"],MSUF={p:" (price only)",t:"",r:" (after costs and tax)"};
+const $=id=>document.getElementById(id);
+const money=v=>"£"+Math.round(v).toLocaleString("en-GB");
+const sgn=(v,d)=>(v<0?"−":"+")+Math.abs(v).toFixed(d)+"%";
+const yrs=n=>n+(n===1?" year":" years");
+let ast="cp",mode="r",hi=null,hov=null,showMs=false;
+try{showMs=localStorage.getItem("waiting-game-ms")==="1";}catch(e){}
+function withMode(m,f){const o=mode;mode=m;try{return f();}finally{mode=o;}}
+
+/* ---------- costs and tax used by the "after costs and tax" view ---------- */
+const DEF={eq:{fee:.2,trade:0,ti:0,tc:0},us:{fee:.1,trade:0,ti:0,tc:0},hs:{fee:1.5,trade:8,ti:20,tc:18},bd:{fee:.1,trade:0,ti:0,tc:0},au:{fee:.4,trade:1,ti:0,tc:0},sv:{fee:0,trade:0,ti:0,tc:0},cp:{fee:0,trade:0,ti:0,tc:0}};
+const CK=["fee","trade","ti","tc"];
+const clone=o=>JSON.parse(JSON.stringify(o));
+let CFG=clone(DEF);
+try{const s=JSON.parse(localStorage.getItem("waiting-game-costs"));if(s)AKEYS.forEach(a=>CK.forEach(k=>{const v=s[a]&&s[a][k];if(typeof v==="number"&&v>=0&&v<=100)CFG[a][k]=v;}));}catch(e){}
+
+/* one year's return for an asset under a view */
+function eff(m,a,u){
+  const rt=X[a][u],rp=X[PK[a]][u];if(rt==null||rp==null)return null;
+  if(m==="p")return rp;if(m==="t")return rt;
+  const c=CFG[a];return((1+rp)+(rt-rp)*(1-c.ti/100))*(1-c.fee/100)-1;
+}
+function quant(a,p){const i=(a.length-1)*p,lo=Math.floor(i),hi_=Math.ceil(i);return a[lo]+(a[hi_]-a[lo])*(i-lo);}
+function holdsFor(a,h){
+  const out=[];
+  for(let s=0;s+h<=N;s++){
+    let g=1,gp=1,gc=1,ok=true;
+    for(let u=s;u<s+h;u++){const e=eff(mode,a,u),c=X.cp[u];if(e==null||c==null){ok=false;break;}g*=1+e;gp*=1+X[PK[a]][u];gc*=1+c;}
+    if(!ok)continue;
+    if(mode==="r"){const c=CFG[a],base=1-c.trade/100;g=base*g-c.tc/100*base*Math.max(0,gp-gc);}
+    out.push({y:Y0+s,g,a:(Math.pow(Math.max(g,1e-9),1/h)-1)*100});
+  }
+  return out;
+}
+const CAND=[];
+for(let s=0;s+H<=N;s++){let ok=true;AKEYS.forEach(a=>{for(let u=s;u<s+H;u++)if(X[a][u]==null||X[PK[a]][u]==null)ok=false;});for(let u=s;u<s+H;u++)if(X.ms[u]==null)ok=false;if(ok)CAND.push(s);}
+
+const tip=$("tip");
+function showTip(html,x,y){
+  tip.innerHTML=html;tip.hidden=false;
+  const w=tip.offsetWidth,h=tip.offsetHeight,vw=document.documentElement.clientWidth;
+  let l=x+14,t=y-h-12;if(l+w>vw-8)l=Math.max(8,x-w-14);if(t<8)t=y+16;
+  tip.style.left=l+"px";tip.style.top=t+"px";
+}
+const hideTip=()=>{tip.hidden=true;};
+function sizeSvg(svg,W,Hh){svg.setAttribute("viewBox","0 0 "+W+" "+Hh);svg.setAttribute("width",W);svg.setAttribute("height",Hh);}
+function svgX(svg,e){const r=svg.getBoundingClientRect();return(e.clientX-r.left)*(svg.viewBox.baseVal.width/r.width);}
+function niceStep(raw){const p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*p;}
+const widthOf=id=>Math.max(280,$(id).clientWidth);
+const kfmt=v=>v>=1e6?"£"+(v/1e6)+"m":v>=1000?"£"+(v/1000)+"k":"£"+v;
+
+/* ---------- tiles ---------- */
+function buildTiles(){
+  $("tiles").innerHTML=AKEYS.map(a=>`<button type="button" class="tile" data-a="${a}" style="--c:${COL[a]}" aria-pressed="false"><i style="background:${COL[a]}"></i><span>${AS[a]}</span><b id="v-${a}"></b></button>`).join("");
+  $("tiles").addEventListener("click",e=>{const b=e.target.closest(".tile");if(b)moveTo(b.dataset.a);});
+}
+function paintHi(){document.querySelectorAll("#tiles .tile").forEach(b=>b.classList.toggle("hi",b.dataset.a===(hov||hi)));}
+function paintHold(){
+  document.querySelectorAll("#tiles .tile").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.a===ast)));
+  $("root").dataset.a=ast;
+  $("you-state").textContent=G.phase==="done"?"final":"in "+LOW[ast];
+  drawDial();
+}
+
+/* ---------- the game ---------- */
+let score={w:0,l:0,t:0,you:0,tgt:0};
+try{const s=JSON.parse(localStorage.getItem("waiting-game-score5"));if(s&&typeof s.w==="number")score=s;}catch(e){}
+const G={phase:"ready",s:0,cur:0,segs:[],ymax:0,last:0,raf:0,hover:null,fast:false,L:null,geom:null};
+const gsvg=$("game-svg");
+const SPEEDS=[.35,.8,1.8];let speed=.8;
+try{const v=parseFloat(localStorage.getItem("waiting-game-speed"));if(SPEEDS.indexOf(v)>=0)speed=v;}catch(e){}
+const live=()=>G.phase==="run"&&!G.paused;
+/* restart an attention glow: strong at first, then it settles */
+function burst(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}
+function buildLevels(){
+  const s=G.s;G.L={};
+  MODES.forEach(m=>{G.L[m]={};AKEYS.forEach(a=>{let c=0;while(c<CTX&&s-c-1>=0&&eff(m,a,s-c-1)!=null)c++;const L=[1];for(let u=s-c;u<s+H;u++)L.push(L[L.length-1]*(1+eff(m,a,u)));G.L[m][a]={L,c};});});
+  let c=0;while(c<CTX&&s-c-1>=0&&X.ms[s-c-1]!=null)c++;const L=[1];for(let u=s-c;u<s+H;u++)L.push(L[L.length-1]*(1+X.ms[u]));G.MS={L,c};
+}
+/* UK money supply, after inflation, rebased to the stake at day one. A yardstick, not something you can buy. */
+function msVal(t){const o=G.MS,i=t+o.c,lo=Math.floor(i),up=Math.min(o.L.length-1,lo+1),w=i-lo;return STAKE*(o.L[lo]*(1-w)+o.L[up]*w)/o.L[o.c];}
+function lvM(m,a,t){const o=G.L[m][a],i=t+o.c,lo=Math.floor(i),up=Math.min(o.L.length-1,lo+1),w=i-lo;return o.L[lo]*(1-w)+o.L[up]*w;}
+/* what W0 put into an asset at t0 is worth, if sold, at t */
+function liq(a,t0,t,W0){
+  if(mode!=="r")return W0*lvM(mode,a,t)/lvM(mode,a,t0);
+  const c=CFG[a],base=W0*(1-c.trade/100);let v=base*lvM("r",a,t)/lvM("r",a,t0);
+  if(c.tc>0){const rise=lvM("p",a,t)/lvM("p",a,t0),infl=lvM("p","cp",t)/lvM("p","cp",t0);v-=c.tc/100*base*Math.max(0,rise-infl);}
+  return v;
+}
+const ctxOf=a=>G.L[mode][a].c;
+const val=(a,t)=>t<0?STAKE*lvM(mode,a,t)/lvM(mode,a,0):liq(a,0,t,STAKE);
+function youAt(t){
+  let W=STAKE;
+  for(let i=0;i<G.segs.length;i++){
+    const sg=G.segs[i];if(i>0&&sg.t>t)break;
+    const nx=G.segs[i+1],more=!!(nx&&nx.t<=t);
+    W=liq(sg.a,sg.t,more?nx.t:t,W);if(!more)break;
+  }
+  return W;
+}
+const date=t=>String(Y0+G.s+t);
+function newRound(){
+  cancelAnimationFrame(G.raf);hideTip();
+  G.s=CAND[Math.floor(Math.random()*CAND.length)];buildLevels();
+  G.cur=0;G.segs=[{t:0,a:ast}];G.ymax=0;G.last=0;G.hover=null;G.fast=false;G.phase="ready";setPaused(false);$("btn-pause").hidden=true;
+  $("badge").hidden=true;$("rank").hidden=true;$("btn-next").hidden=true;$("btn-skip").hidden=true;$("btn-start").hidden=false;
+  $("g-meta").textContent="";
+  paintHold();drawGame(true);counters();showTally();
+}
+function moveTo(a){
+  ast=a;
+  if(G.phase==="ready")G.segs[0].a=a;
+  else if(G.phase==="run"){const t=Math.ceil(G.cur),last=G.segs[G.segs.length-1];if(t<H){if(last.t===t)last.a=a;else if(last.a!==a)G.segs.push({t,a});}}
+  hi=a;paintHi();paintHold();counters();if(!live())drawGame(true);
+}
+function drawGame(snap){
+  const W=widthOf("game-plot"),small=W<520,Hh=small?300:380;
+  const m={l:44,r:14,t:14,b:28},pw=W-m.l-m.r,ph=Hh-m.t-m.b,done=G.phase==="done",c=G.cur,fl=Math.floor(c);
+  const x=t=>m.l+(t+CTX)/(CTX+H)*pw;
+  const ts=[];for(let t=0;t<=fl;t++)ts.push(t);if(c>fl)ts.push(c);
+  const mine=ts.map(youAt);
+  let mx=STAKE;mine.forEach(v=>{mx=Math.max(mx,v);});
+  AKEYS.forEach(a=>{for(let t=-ctxOf(a);t<0;t++)mx=Math.max(mx,val(a,t));ts.forEach(t=>{mx=Math.max(mx,val(a,t));});});
+  if(showMs){for(let t=-G.MS.c;t<0;t++)mx=Math.max(mx,msVal(t));ts.forEach(t=>{mx=Math.max(mx,msVal(t));});}
+  const target=Math.max(13000,mx*1.1);G.ymax=(snap||!G.ymax)?target:G.ymax+(target-G.ymax)*.12;
+  const y=v=>m.t+ph-Math.max(0,Math.min(v,G.ymax*1.02))/G.ymax*ph;let o="";
+  const step=niceStep(G.ymax/4);
+  for(let v=0;v<=G.ymax;v+=step)o+=`<line class="${v===0?"ax":"g"}" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text class="t" x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${kfmt(v)}</text>`;
+  const hid=["−10","−5","0","+5","+10","+15","+20"];
+  for(let i=0;i<7;i++){const t=(i-2)*5;o+=`<text class="t${i===2?" strong":""}" x="${x(t)}" y="${Hh-8}" text-anchor="${i===0?"start":i===6?"end":"middle"}">${done?date(t):hid[i]}</text>`;}
+  o+=`<line class="ax" x1="${x(0)}" x2="${x(0)}" y1="${m.t}" y2="${m.t+ph}"/>`;
+  const HI=hov||hi,order=AKEYS.slice().reverse();if(HI){order.splice(order.indexOf(HI),1);order.push(HI);}
+  const hc=a=>HI?(a===HI?" on":" dim"):"";
+  order.forEach(a=>{const cc=ctxOf(a);if(!cc)return;let d="";for(let t=-cc;t<=0;t++)d+=(t===-cc?"M":"L")+x(t).toFixed(1)+" "+y(t<0?val(a,t):STAKE).toFixed(1);o+=`<path class="ln past${hc(a)}" style="stroke:${COL[a]}" d="${d}"/>`;});
+  const x0=x(0).toFixed(1),y0=y(STAKE).toFixed(1);
+  if(showMs){
+    let d="";for(let t=-G.MS.c;t<=0;t++)d+=(d?"L":"M")+x(t).toFixed(1)+" "+y(msVal(t)).toFixed(1);
+    if(c>0)ts.forEach(t=>{d+="L"+x(t).toFixed(1)+" "+y(msVal(t)).toFixed(1);});
+    const lt=c>0?c:0;o+=`<path class="ln ms" d="${d}"/><text class="lab sm" x="${x(lt)-7}" y="${Math.max(m.t+12,y(msVal(lt))-8)}" text-anchor="end">Money supply</text>`;
+  }
+  if(c>0){
+    order.forEach(a=>{let d="M"+x0+" "+y0;ts.forEach(t=>{d+="L"+x(t).toFixed(1)+" "+y(val(a,t)).toFixed(1);});o+=`<path class="ln${hc(a)}" style="stroke:${COL[a]}" d="${d}"/>`;});
+    let d="M"+x0+" "+y0;ts.forEach((t,i)=>{d+="L"+x(t).toFixed(1)+" "+y(mine[i]).toFixed(1);});
+    o+=`<path class="ln case" d="${d}"/><path class="ln you" d="${d}"/>`;
+    for(let i=1;i<G.segs.length;i++){const s=G.segs[i];if(s.t<=fl)o+=`<circle class="ring" style="fill:${COL[s.a]}" cx="${x(s.t)}" cy="${y(mine[s.t])}" r="5"/>`;}
+    o+=`<circle class="f-ink ring" cx="${x(c)}" cy="${y(mine[mine.length-1])}" r="5.5"/>`;
+  }else o+=`<circle class="f-ink ring" cx="${x0}" cy="${y0}" r="5.5"/>`;
+  if(HI){
+    const tl=c>0?c:-Math.min(ctxOf(HI),CTX/2),lx=x(tl),v=val(HI,tl),ly=Math.max(m.t+12,y(v)-10),right=lx>m.l+pw*.6;
+    o+=`<circle class="ring" style="fill:${COL[HI]}" cx="${lx}" cy="${y(v)}" r="5"/><text class="lab" x="${right?lx-9:lx+9}" y="${ly}" text-anchor="${right?"end":"start"}">${AS[HI]}${c>0?" "+money(v):""}</text>`;
+  }
+  if(done&&G.hover!==null)o+=`<line class="ax ink" x1="${x(G.hover)}" x2="${x(G.hover)}" y1="${m.t}" y2="${m.t+ph}"/>`;
+  gsvg.innerHTML=o;sizeSvg(gsvg,W,Hh);G.geom={m,pw,ph};
+}
+function counters(){
+  const c=G.cur;$("c-you").textContent=money(G.phase==="ready"?STAKE:youAt(c));$("c-day").textContent=money(G.phase==="ready"?STAKE:val("eq",c));
+  AKEYS.forEach(a=>{$("v-"+a).textContent=money(G.phase==="ready"?STAKE:val(a,c));});
+}
+function tick(ts){
+  if(!G.last)G.last=ts;const dt=Math.min(.1,(ts-G.last)/1000);G.last=ts;
+  G.cur=Math.min(H,G.cur+dt*(G.fast?10:speed));
+  drawGame(false);counters();
+  if(G.cur>=H){finish();return;}
+  G.raf=requestAnimationFrame(tick);
+}
+function startRun(){
+  if(G.phase!=="ready")return;G.phase="run";$("btn-start").hidden=true;$("btn-skip").hidden=false;$("btn-pause").hidden=false;burst($("hint"),"glowtext");
+  G.last=0;G.raf=requestAnimationFrame(tick);
+}
+function finish(){
+  G.phase="done";G.cur=H;drawGame(true);counters();
+  const you=youAt(H),tgt=val("eq",H),same=G.segs.length===1&&G.segs[0].a==="eq",win=!same&&you>tgt*(1+1e-9);
+  if(same)score.t++;else if(win)score.w++;else score.l++;score.you+=you;score.tgt+=tgt;
+  try{localStorage.setItem("waiting-game-score5",JSON.stringify(score));}catch(e){}
+  showResult();burst($("badge"),"glowonce");$("btn-skip").hidden=true;$("btn-pause").hidden=true;$("btn-next").hidden=false;$("you-state").textContent="final";showTally();
+}
+function showResult(){
+  const you=youAt(H),tgt=val("eq",H),same=G.segs.length===1&&G.segs[0].a==="eq",win=!same&&you>tgt*(1+1e-9),diff=you-tgt;
+  const b=$("badge");b.hidden=false;b.className="badge"+(win?" win":"");
+  b.textContent=same?"= same":(win?"✓ +":"✗ −")+money(Math.abs(diff));
+  b.setAttribute("aria-label",same?"Same as holding world shares":"You finished "+money(Math.abs(diff))+(win?" ahead of":" behind")+" just holding world shares");
+  const all=f=>({r:withMode("r",f),t:withMode("t",f),p:withMode("p",f)});
+  const rows=AKEYS.map(a=>Object.assign({n:AS[a],c:COL[a]},all(()=>val(a,H))));
+  rows.push(Object.assign({n:"You",c:"var(--ink)",me:1},all(()=>youAt(H))));
+  if(showMs){const v=msVal(H);rows.push({n:"Money supply",c:"var(--ink-2)",ms:1,r:v,t:v,p:v});}
+  rows.sort((p,q)=>q[mode]-p[mode]);
+  const top=Math.max.apply(null,rows.map(r=>Math.max(r.r,r.t,r.p))),wd=v=>Math.max(.5,v/top*100);
+  $("rank").innerHTML=`<span class="lg"><span><i class="a"></i>after costs and tax</span><span><i class="b"></i>with dividends, rent, interest</span><span><i class="c"></i>price only</span></span>`+
+    rows.map(r=>`<span class="nm${r.me?" me":""}">${r.n}</span><span class="tr"><span style="width:${wd(r.r)}%;background:${r.c}"></span>${r.ms?"":`<span class="in" style="width:${wd(r.t)}%;background:${r.c}"></span><span class="po" style="width:${wd(r.p)}%;background:${r.c}"></span>`}</span><span class="v">${money(r.r)}${r.ms?"":`<small>${money(r.t)}</small><small>${money(r.p)}</small>`}</span>`).join("");
+  $("rank").hidden=false;$("g-meta").textContent=`${date(0)} → ${date(H)}`;
+}
+function refresh(){
+  G.ymax=0;if(!live())drawGame(true);counters();if(G.phase==="done")showResult();drawDial();
+}
+function setMode(m){
+  mode=m;MODES.forEach(k=>$("m-"+k).setAttribute("aria-pressed",String(k===m)));refresh();
+}
+MODES.forEach(k=>$("m-"+k).addEventListener("click",()=>setMode(k)));
+function paintMs(){$("ms-toggle").setAttribute("aria-pressed",String(showMs));}
+$("ms-toggle").addEventListener("click",()=>{showMs=!showMs;try{localStorage.setItem("waiting-game-ms",showMs?"1":"0");}catch(e){}paintMs();refresh();});
+function showTally(){
+  const s=score,n=s.w+s.l+s.t;
+  $("tally").innerHTML=n?`<span><b>Beat world shares</b>✓ ${s.w} · ✗ ${s.l} · = ${s.t}</span><span><b>You</b>${money(s.you)}</span><span><b>World shares</b>${money(s.tgt)}</span><button type="button" class="mini" id="btn-reset" aria-label="Reset score">↺</button>`:`<span><b>Beat world shares</b>✓ 0 · ✗ 0</span>`;
+  const r=$("btn-reset");if(r)r.addEventListener("click",()=>{score={w:0,l:0,t:0,you:0,tgt:0};try{localStorage.removeItem("waiting-game-score5");}catch(e){}showTally();});
+}
+gsvg.addEventListener("pointermove",e=>{
+  if(G.phase!=="done"||!G.geom)return;
+  const t=Math.max(0,Math.min(H,Math.round((svgX(gsvg,e)-G.geom.m.l)/G.geom.pw*(CTX+H)-CTX)));
+  G.hover=t;drawGame(true);
+  const rows=AKEYS.map(a=>({n:AS[a],v:val(a,t)}));rows.push({n:"You",v:youAt(t)});if(showMs)rows.push({n:"Money supply",v:msVal(t)});rows.sort((p,q)=>q.v-p.v);
+  showTip(date(t)+"<br>"+rows.map(r=>`<b>${r.n}</b> ${money(r.v)}`).join("<br>"),e.clientX,e.clientY);
+});
+gsvg.addEventListener("pointerleave",()=>{hideTip();if(G.phase==="done"){G.hover=null;drawGame(true);}});
+function nearestLine(e){
+  if(!G.geom)return null;
+  const g=G.geom,r=gsvg.getBoundingClientRect(),k=gsvg.viewBox.baseVal.width/r.width,px=(e.clientX-r.left)*k,py=(e.clientY-r.top)*k;
+  const t=(px-g.m.l)/g.pw*(CTX+H)-CTX;let best=null,bd=28;
+  if(t<=G.cur+.6)AKEYS.forEach(a=>{const cc=ctxOf(a);if(t<-cc-.6)return;const tt=Math.max(-cc,Math.min(G.cur,t)),d=Math.abs(g.m.t+g.ph-val(a,tt)/G.ymax*g.ph-py);if(d<bd){bd=d;best=a;}});
+  return best;
+}
+function setHov(a){if(a===hov)return;hov=a;paintHi();if(!live())drawGame(true);}
+gsvg.addEventListener("click",e=>{const best=nearestLine(e);hi=best&&best!==hi?best:null;paintHi();if(!live())drawGame(true);});
+gsvg.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")setHov(nearestLine(e));});
+gsvg.addEventListener("pointerleave",()=>setHov(null));
+$("tiles").addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const b=e.target.closest(".tile");setHov(b?b.dataset.a:null);});
+$("tiles").addEventListener("pointerleave",()=>setHov(null));
+$("btn-start").addEventListener("click",startRun);
+function setPaused(p){
+  G.paused=p;const b=$("btn-pause");b.textContent=p?"\u25B6 Resume":"\u23F8 Pause";b.classList.toggle("primary",p);if(G.phase==="run")burst(b,"glow");
+}
+$("btn-pause").addEventListener("click",()=>{
+  if(G.phase!=="run")return;
+  if(G.paused){setPaused(false);G.last=0;G.raf=requestAnimationFrame(tick);}
+  else{setPaused(true);cancelAnimationFrame(G.raf);drawGame(true);}
+});
+$("btn-skip").addEventListener("click",()=>{G.fast=true;if(G.paused){setPaused(false);G.last=0;G.raf=requestAnimationFrame(tick);}});
+function paintSpeed(){document.querySelectorAll("#speed .chip").forEach(b=>b.setAttribute("aria-pressed",String(parseFloat(b.dataset.s)===speed)));}
+$("speed").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;speed=parseFloat(b.dataset.s);try{localStorage.setItem("waiting-game-speed",String(speed));}catch(err){}paintSpeed();});
+$("btn-next").addEventListener("click",newRound);
+
+/* ---------- the costs table ---------- */
+function buildCosts(){
+  const hd=["","Yearly cost %","Buy and sell %","Tax on income %","Tax on gains %"];
+  $("cost-table").innerHTML="<tr>"+hd.map(h=>`<th>${h}</th>`).join("")+"</tr>"+AKEYS.map(a=>`<tr><td>${AS[a]}</td>`+CK.map((k,i)=>`<td><input type="number" inputmode="decimal" min="0" max="100" step="0.1" id="k-${a}-${k}" value="${CFG[a][k]}" aria-label="${AS[a]}: ${hd[i+1]}"></td>`).join("")+"</tr>").join("");
+}
+$("cost-table").addEventListener("input",e=>{
+  const p=(e.target.id||"").split("-");if(p.length!==3||!CFG[p[1]])return;
+  const v=parseFloat(e.target.value);CFG[p[1]][p[2]]=isFinite(v)?Math.max(0,Math.min(100,v)):0;
+  try{localStorage.setItem("waiting-game-costs",JSON.stringify(CFG));}catch(err){}
+  buildLevels();refresh();
+});
+$("cost-reset").addEventListener("click",()=>{CFG=clone(DEF);try{localStorage.removeItem("waiting-game-costs");}catch(e){}buildCosts();buildLevels();refresh();});
+
+/* ---------- the time dial ---------- */
+let dialRes=[],dialGeom=null,dialHover=-1;
+function drawDial(){
+  const h=+$("hold").value;dialRes=holdsFor(ast,h);$("hold-asset").textContent=LOW[ast]+MSUF[mode];
+  $("o-hold").textContent=yrs(h);$("yy-g").setAttribute("transform","rotate("+(h-1)*9+" 50 50)");
+  const gs=dialRes.map(d=>d.g).sort((a,b)=>a-b),n=gs.length;let lost=0;gs.forEach(g=>{if(g<1)lost++;});
+  $("d-loss").textContent=n?lost+" of "+n+(lost===0?" ✓":""):"no data";
+  $("d-worst").textContent=n?money(STAKE*gs[0]):"–";$("d-med").textContent=n?money(STAKE*quant(gs,.5)):"–";$("d-best").textContent=n?money(STAKE*gs[n-1]):"–";
+  const svg=$("dial-svg"),W=widthOf("dial-plot"),Hh=128,m={l:14,r:14,t:6,b:26},pw=W-m.l-m.r,ph=Hh-m.t-m.b,lo=-40,up=60;
+  const x=v=>m.l+(Math.max(lo,Math.min(up,v))-lo)/(up-lo)*pw;let o="";
+  dialRes.forEach((d,i)=>{o+=`<line class="tk ${d.g<1?"lose":"gain"}${i===dialHover?" hot":""}" x1="${x(d.a).toFixed(1)}" x2="${x(d.a).toFixed(1)}" y1="${m.t+4}" y2="${m.t+ph-2}"/>`;});
+  o+=`<line class="ax" x1="${m.l}" x2="${W-m.r}" y1="${m.t+ph}" y2="${m.t+ph}"/><line class="ax ink" x1="${x(0)}" x2="${x(0)}" y1="${m.t}" y2="${m.t+ph+5}"/>`;
+  [-40,-20,0,20,40,60].forEach(v=>{o+=`<text class="t${v===0?" strong":""}" x="${x(v)}" y="${m.t+ph+19}" text-anchor="${v===lo?"start":v===up?"end":"middle"}">${v===0?"0":v===lo?"≤−40%":v===up?"≥+60%":sgn(v,0)}${v===20?" a year":""}</text>`;});
+  svg.innerHTML=o;sizeSvg(svg,W,Hh);dialGeom={m,pw,lo,up};
+}
+$("dial-svg").addEventListener("pointermove",e=>{
+  if(!dialGeom||!dialRes.length)return;
+  const g=dialGeom,v=(svgX($("dial-svg"),e)-g.m.l)/g.pw*(g.up-g.lo)+g.lo;let bi=0,bd=1e9;
+  dialRes.forEach((d,i)=>{const dd=Math.abs(Math.max(g.lo,Math.min(g.up,d.a))-v);if(dd<bd){bd=dd;bi=i;}});
+  const d=dialRes[bi],h=+$("hold").value;if(bi!==dialHover){dialHover=bi;drawDial();}
+  showTip(`${d.y} → ${d.y+h}<br><b>A year</b> ${sgn(d.a,1)}<br><b>£10,000 became</b> ${money(STAKE*d.g)}`,e.clientX,e.clientY);
+});
+$("dial-svg").addEventListener("pointerleave",()=>{hideTip();dialHover=-1;drawDial();});
+$("hold").addEventListener("input",drawDial);
+
+function start(saved){
+  if(saved&&saved.score&&typeof saved.score.w==="number")score=saved.score;
+  buildTiles();buildCosts();paintMs();paintSpeed();MODES.forEach(k=>$("m-"+k).setAttribute("aria-pressed",String(k===mode)));newRound();
+  let lastW=0;
+  new ResizeObserver(()=>{const w=$("game-plot").clientWidth;if(w===lastW)return;lastW=w;drawGame(true);drawDial();}).observe($("game-plot"));
+}
+if(window.claude&&window.claude.hot){
+  window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>({score}));
+  window.claude.hot.ready?window.claude.hot.ready(start):start(window.claude.hot.data||{});
+}else start({});
+})();
+</script>
+
+</body>
+</html>
