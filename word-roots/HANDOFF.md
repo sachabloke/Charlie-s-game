@@ -22,9 +22,9 @@ A free educational web page for adults: a world map showing where English words 
 - Artifact "Word Roots", slug `227e1d58-09e3-4496-a882-efc645864c07`, https://claude.ai/artifact/5G3H5q8tt4Fsz1Z3tYxsmY (private to the owner).
 - Republish with `publish_files` (patch mode), using `get_artifact` for the current `base_version`. List the changed files only.
 
-## Gemini (owner's key, saved as a network secret for generativelanguage.googleapis.com)
-- Works now via the OpenAI-compatible endpoint (`/v1beta/openai/chat/completions`, Bearer) for text, e.g. `gemini-3.5-flash`.
-- **Voice does NOT work yet:** the native endpoint (`/v1beta/models/gemini-3.8-flash-tts:generateContent`) needs the key in header `x-goog-api-key`, and the compat endpoint drops audio. The owner has been asked to change the secret's header to `x-goog-api-key` (no "Bearer") in the environment settings. Test with one call before running `tools/voices.py data audio`.
+## Gemini (owner's key, saved as a network secret for generativelanguage.googleapis.com, header `x-goog-api-key`)
+- **Voice works** (tested): native endpoint `/v1beta/models/gemini-3.8-flash-tts:generateContent`, returns 24 kHz 16-bit mono PCM. Run `python3 tools/voices.py data audio` from `word-roots/`, check a few clips, then publish `audio/`.
+- The OpenAI-compatible endpoint no longer works with this header (400). `tools/respell.py` uses it, so switch it to the native `generateContent` endpoint (e.g. `gemini-3.5-flash`) before reusing it.
 
 ## In progress elsewhere
 - A Fable session ("Word Roots: polish graphics (Fable)", `session_01XGuXJzBbm8z4A9BgrpNgzR`) is improving graphics and animation in `index.html` only, pushing to this same branch. **Pull before editing `index.html`, and don't edit it while that session is working.**
