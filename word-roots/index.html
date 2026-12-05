@@ -11,13 +11,13 @@
 /* VOICE everyday learning for curious adults: calm, exact, a little wonder
    IDEA a plate from a botanist's atlas: a word's root system drawn over the real world
    PICTURE the map, full width; the chosen word's roots grow across it as time runs forward
-   COLOUR white sea, sand land, root brown for inherited words, signal blue for borrowed, vermilion tip
+   COLOUR pale sea, sand land, root brown (dark old wood to lighter young wood) for inherited words, signal blue for borrowed, vermilion tip
    TYPE Newsreader for words and the year, Inter for everything else
    LAYOUT laptop: bar on top, map left, journey list right, time bar under the map; phone: bar, map, time, list */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0f1417);--sea:light-dark(#ffffff,#0f1417);--land:light-dark(#efe7d6,#22292d);--edge:light-dark(#d8cbb0,#323b40);
+--bg:light-dark(#ffffff,#0f1417);--sea:light-dark(#f6f9f9,#0d1316);--land:light-dark(#ede5d3,#20282c);--edge:light-dark(#cfc2a5,#3a464c);--shore:light-dark(#e6eff1,#131c21);--grat:light-dark(#e6ecec,#182024);
 --ink:light-dark(#1b1a17,#ecebe6);--mute:light-dark(#6d675c,#9aa3a6);--line:light-dark(#e6dfd0,#283035);
---root:light-dark(#6b4526,#e2c49a);--rootHi:light-dark(#c99a6a,#fff3df);--bor:light-dark(#1060d0,#6aaeff);--tip:light-dark(#e2462a,#ff7a5c);--cous:light-dark(#a1947c,#7d8a8f);
+--root:light-dark(#8a5a31,#ecd0a2);--rootDeep:light-dark(#4a2b14,#b58c59);--rootHi:light-dark(#e0b98c,#fff6e6);--bor:light-dark(#1060d0,#6aaeff);--tip:light-dark(#e2462a,#ff7a5c);--cous:light-dark(#a1947c,#7d8a8f);
 --panel:light-dark(#fbf8f2,#151b1f);--chip:light-dark(#f3eee3,#1c2327)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -43,18 +43,14 @@ h1 small{display:block;font:400 13px/1.3 Inter,sans-serif;color:var(--mute);lett
 main{display:grid;grid-template-columns:minmax(0,1fr) 360px;border-top:1px solid var(--line);min-height:0}
 .stage{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
 .fig{position:relative;min-height:300px;background:var(--sea);overflow:hidden;touch-action:none}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.land{fill:var(--land);stroke:var(--edge);stroke-width:.6;vector-effect:non-scaling-stroke}
-.grat{fill:none;stroke:var(--line);stroke-width:.6;vector-effect:non-scaling-stroke}
-.lbl text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--sea);stroke-width:4px;stroke-linejoin:round}
-.lbl text.f{font:600 16px Newsreader,Georgia,serif;fill:var(--ink)}
-.lbl text.now{fill:var(--tip)}
-.lbl text.c{font:500 13px Newsreader,Georgia,serif;fill:var(--cous)}
-.legend{position:absolute;left:12px;bottom:10px;display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);background:color-mix(in srgb,var(--sea) 85%,transparent);padding:4px 8px;border-radius:8px;pointer-events:none}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.fig>canvas:active{cursor:grabbing}
+.fig:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,color-mix(in srgb,var(--ink) 7%,transparent))}
+.legend{position:absolute;z-index:1;left:12px;bottom:10px;display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);background:color-mix(in srgb,var(--sea) 88%,transparent);padding:5px 10px;border-radius:9px;border:1px solid var(--line);pointer-events:none;backdrop-filter:blur(4px)}
 .legend i{display:inline-block;width:22px;height:0;vertical-align:middle;margin-right:6px;border-top:4px solid var(--root);border-radius:2px}
 .legend i.b{border-top:2px dashed var(--bor)}
 .legend i.c{border-top:1.5px solid var(--cous)}
-.zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.zoom{position:absolute;z-index:1;right:10px;top:10px;display:grid;gap:6px}
 .zoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--edge);background:var(--panel);cursor:pointer;font-size:18px}
 .time{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:10px max(2vw,16px);border-top:1px solid var(--line);background:var(--panel)}
 .play{width:48px;height:48px;border-radius:50%;border:0;background:var(--tip);color:#fff;cursor:pointer;display:grid;place-items:center}
@@ -74,9 +70,12 @@ aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;
 .note{font:500 17px/1.45 Newsreader,Georgia,serif;margin:0 0 16px}
 ol.stops{list-style:none;margin:0;padding:0;position:relative}
 ol.stops:before{content:"";position:absolute;left:62px;top:10px;bottom:10px;width:2px;background:var(--line)}
-.stops li{display:grid;grid-template-columns:52px 20px minmax(0,1fr);gap:0 4px;padding:6px 0;cursor:pointer;opacity:.45;transition:opacity .25s}
+.stops li{display:grid;grid-template-columns:52px 20px minmax(0,1fr);gap:0 4px;padding:6px 0;cursor:pointer;opacity:.4;transition:opacity .45s ease}
+.stops li .st{transform:translateX(5px);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .stops li.on{opacity:1}
-.stops li.cur .dot{background:var(--tip);border-color:var(--tip)}
+.stops li.on .st{transform:none}
+.stops li.cur .dot{background:var(--tip);border-color:var(--tip);box-shadow:0 0 0 5px color-mix(in srgb,var(--tip) 22%,transparent)}
+.stops .dot{transition:background .3s,border-color .3s,box-shadow .4s}
 .stops .yr{font-size:12.5px;color:var(--mute);text-align:right;padding-top:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .stops .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--root);background:var(--panel);margin:5px 0 0 5px;position:relative;z-index:1}
 .stops .dot.b{border-color:var(--bor)}
@@ -123,7 +122,7 @@ mark.hl{background:none;font-weight:700}
  .time{position:sticky;bottom:0;z-index:2}
 }
 @media(max-width:600px){.vt{padding:0 10px;font-size:0;gap:0}.vt svg{width:20px;height:20px}.time{gap:10px}h1{font-size:26px}.word{font-size:36px}.year{font-size:21px;min-width:4.6em}.legend{display:none}.find{flex-basis:100%}}
-@media(prefers-reduced-motion:reduce){.stops li{transition:none}}
+@media(prefers-reduced-motion:reduce){.stops li,.stops li .st,.stops .dot{transition:none}}
 </style>
 </head>
 <body>
@@ -143,7 +142,7 @@ mark.hl{background:none;font-weight:700}
  <main>
   <section class="stage">
    <div class="fig" id="fig">
-    <svg id="map" role="img" aria-label="World map showing the route of the word"></svg>
+    <canvas id="map" role="img" aria-label="World map showing the route of the word"></canvas>
     <div class="load" id="load">Loading the map…</div>
     <div class="legend" id="leg"></div>
     <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zfit" aria-label="Fit the word's journey">⤢</button></div>
@@ -175,10 +174,14 @@ const fmtY = y => y < 0 ? `${-y} BC` : y < 1000 ? `${y} AD` : `${y}`;
 const yearOf = y => { const r = Math.abs(y) >= 1000 ? 50 : 10; return Math.round(y / r) * r; };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const norm = s => String(s || '').replace(/[*\-()\s]/g, '').toLowerCase();
-const svg = d3.select('#map'), fig = $('fig');
-const gMap = svg.append('g'), gTop = svg.append('g');
-let W = 0, H = 0, proj, path, land, WORDS = [], BY = new Map(), LANG = {}, ROOTS = [];
-let SND = new Map(), AUD = new Map(), PACKS = {}, mode = '', cur = null, curR = null, scene = null, T = 0, playing = false, follow = false, zt = d3.zoomIdentity;
+const cv = $('map'), ctx = cv.getContext('2d'), fig = $('fig'), sel = d3.select(cv);
+let W = 0, H = 0, DPR = 1, proj, path, land, landP = null, gratP = null, WORDS = [], BY = new Map(), LANG = {}, ROOTS = [];
+let SND = new Map(), AUD = new Map(), PACKS = {}, mode = '', cur = null, curR = null, scene = null, T = 0, playing = false, zt = d3.zoomIdentity;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lerp = (a, b, t) => a + (b - a) * t;
+const outCubic = x => 1 - Math.pow(1 - x, 3);
+const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 // ---------- voices: the device's own speech voices, free and offline ----------
 const VOICE = { en:'en-GB', de:'de-DE', nl:'nl-NL', sv:'sv-SE', da:'da-DK', no:'nb-NO', nb:'nb-NO', nn:'nb-NO', is:'is-IS', fr:'fr-FR', 'fr-CA':'fr-CA',
@@ -229,27 +232,64 @@ function loadPack(id) {
   return fetch('audio/' + f).then(r => r.ok ? r.json() : {}).then(d => { for (const k in d) AUD.set(k, 'data:audio/mpeg;base64,' + d[k]); markSay(); }).catch(() => {});
 }
 
-// ---------- map ----------
-const zoom = d3.zoom().scaleExtent([1, 14]).on('zoom', e => { zt = e.transform; gMap.attr('transform', zt); if (e.sourceEvent) follow = false; draw(); });
-svg.call(zoom).on('dblclick.zoom', null);
+// ---------- colours and type: read from the page's CSS so both themes just work ----------
+const C = {}, RGB = {}, probe = document.createElement('i');
+probe.style.display = 'none'; document.body.append(probe);
+let dark = false;
+function readColours() {
+  for (const k of ['sea', 'land', 'edge', 'shore', 'grat', 'ink', 'mute', 'root', 'rootHi', 'rootDeep', 'bor', 'tip', 'cous']) {
+    probe.style.color = `var(--${k})`; const c = getComputedStyle(probe).color, m = c.match(/[\d.]+/g) || [0, 0, 0];
+    C[k] = c; RGB[k] = c.startsWith('color(') ? m.slice(0, 3).map(v => Math.round(v * 255)) : m.slice(0, 3).map(Number);
+  }
+  dark = RGB.sea[0] + RGB.sea[1] + RGB.sea[2] < 380;
+}
+const rgba = (k, a) => `rgba(${RGB[k][0]},${RGB[k][1]},${RGB[k][2]},${a})`;
+const mix = (a, b, t) => `rgb(${RGB[a].map((v, i) => Math.round(v + (RGB[b][i] - v) * t)).join(',')})`;
+readColours();
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { readColours(); invalidate(); });
+new MutationObserver(() => { readColours(); invalidate(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+let F = {};
+const MW = new Map();
+function setFonts() {
+  const s = W < 600, serif = 'Newsreader, Georgia, serif', sans = 'Inter, system-ui, sans-serif';
+  F = { t: `600 ${s ? 15 : 16.5}px ${serif}`, c: `500 13px ${serif}`, s: `${s ? 11.5 : 12.5}px ${sans}`, e: `600 ${s ? 14 : 15.5}px ${serif}`, es: `italic 500 13px ${serif}`, h: `600 10.5px ${sans}`, row: s ? 31 : 35, erow: s ? 18 : 21 };
+  MW.clear();
+}
+function tw(font, text) { const k = font + '|' + text; let w = MW.get(k); if (w === undefined) { ctx.font = font; w = ctx.measureText(text).width; MW.set(k, w); } return w; }
+document.fonts?.addEventListener?.('loadingdone', () => { MW.clear(); invalidate(); });
+
+// ---------- map: one canvas, redrawn only while something is moving ----------
+const zoom = d3.zoom().scaleExtent([1, 14]).on('zoom', e => { zt = e.transform; if (e.sourceEvent) camMode = null; invalidate(); });
+sel.call(zoom).on('dblclick.zoom', null);
 function size() {
-  W = fig.clientWidth; H = fig.clientHeight;
+  W = fig.clientWidth; H = fig.clientHeight; DPR = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   proj = d3.geoNaturalEarth1().rotate([-12, 0]).fitExtent([[8, 8], [W - 8, H - 8]], { type: 'Sphere' });
   path = d3.geoPath(proj);
-  gMap.selectAll('*').remove();
-  gMap.append('path').attr('class', 'grat').attr('d', path(d3.geoGraticule10()));
-  if (land) gMap.append('path').attr('class', 'land').attr('d', path(land));
+  gratP = new Path2D(path(d3.geoGraticule10()));
+  landP = land ? new Path2D(path(land)) : null;
   zoom.extent([[0, 0], [W, H]]).translateExtent([[-W * .2, -H * .2], [W * 1.2, H * 1.2]]);
+  setFonts(); place();
 }
-const Pw = code => proj([LANG[code][2], LANG[code][1]]);
-const P = code => zt.apply(Pw(code));
-const Pn = n => { const p = P(n.l); return n.ox ? [p[0] + n.ox, p[1] + n.oy] : p; };
-const Rw = code => { const l = LANG[code]; if (!l[3]) return 0; const a = Pw(code), b = proj([l[2], l[1] + l[3] / 111]); return Math.abs(a[1] - b[1]); };
+// where each stop sits on the unzoomed map
+function place() {
+  if (!scene || !proj) return;
+  scene.nodes.forEach(n => { const l = LANG[n.l], p = proj([l[2], l[1]]); n.wx = p[0]; n.wy = p[1]; n.wr = l[3] ? Math.abs(p[1] - proj([l[2], l[1] + l[3] / 111])[1]) : 0; });
+  const lg = $('leg').getBoundingClientRect(), fr = fig.getBoundingClientRect();
+  legBox = lg.width ? { x0: lg.left - fr.left - 4, y0: lg.top - fr.top - 4, x1: lg.right - fr.left + 4, y1: lg.bottom - fr.top + 4 } : null;
+}
+let legBox = null;
 
-function curve(a, b, bend) {
-  const dx = b[0] - a[0], dy = b[1] - a[1];
-  const c = [(a[0] + b[0]) / 2 - dy * bend, (a[1] + b[1]) / 2 + dx * bend], pts = [];
-  for (let i = 0; i <= 48; i++) { const t = i / 48, u = 1 - t; pts.push([u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]); }
+// a gently wandering curve from a to b: roots wander, borrowings fly straight
+const SEG = 36;
+function curvePts(A, B, n, wob) {
+  const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  const cx = (A[0] + B[0]) / 2 - dy * n.bend, cy = (A[1] + B[1]) / 2 + dx * n.bend, amp = wob ? Math.min(8, L * .03) * n.wa : 0, pts = new Array(SEG + 1);
+  for (let i = 0; i <= SEG; i++) {
+    const t = i / SEG, u = 1 - t; let x = u * u * A[0] + 2 * u * t * cx + t * t * B[0], y = u * u * A[1] + 2 * u * t * cy + t * t * B[1];
+    if (amp) { const w = Math.sin(Math.PI * t) * (Math.sin(t * n.wf1 + n.wp1) + .45 * Math.sin(t * n.wf2 + n.wp2)) * amp; x += nx * w; y += ny * w; }
+    pts[i] = [x, y];
+  }
   return pts;
 }
 function partial(pts, p) {
@@ -257,17 +297,7 @@ function partial(pts, p) {
   const x = p * (pts.length - 1), i = Math.floor(x), f = x - i, a = pts[i], b = pts[Math.min(i + 1, pts.length - 1)];
   return pts.slice(0, i + 1).concat([[a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]]);
 }
-const f1 = v => v.toFixed(1);
-function taper(pts, w0, w1) {
-  const L = [], Rr = [], n = pts.length - 1;
-  pts.forEach((p, i) => {
-    const q = pts[Math.min(i + 1, n)], o = pts[Math.max(i - 1, 0)];
-    const dx = q[0] - o[0], dy = q[1] - o[1], d = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * i / (n || 1)) / 2;
-    L.push([p[0] - dy / d * w, p[1] + dx / d * w]); Rr.push([p[0] + dy / d * w, p[1] - dx / d * w]);
-  });
-  return 'M' + L.map(p => f1(p[0]) + ',' + f1(p[1])).join('L') + 'L' + Rr.reverse().map(p => f1(p[0]) + ',' + f1(p[1])).join('L') + 'Z';
-}
-const line = pts => 'M' + pts.map(p => f1(p[0]) + ',' + f1(p[1])).join('L');
+function trace(pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); }
 
 // ---------- time: each stop gets an equal share; motion eases into every stop ----------
 let stopsT = [];
@@ -283,7 +313,6 @@ function y2s(y) {
   }
   return 1;
 }
-const age = y => y2s(T) >= .999 ? 9 : (y2s(T) - y2s(y)) * Math.max(1, stopsT.length - 1); // in "stops" since reached; all settled at the end
 
 // ---------- one scene shape for both modes ----------
 function sceneWord(r) {
@@ -298,126 +327,313 @@ function sceneWord(r) {
   return { nodes, order: r.n.map((n, i) => i).reverse() };
 }
 function sceneRoot(r) {
-  const WID = [9, 5.5, 3.2, 2.2, 1.8];
+  const kids = r.n.filter(n => n[3] === 'ine-pro').length, WID = [kids > 6 ? 6 : 8, 4.4, 2.8, 2.1, 1.7];
   const nodes = [{ key: 'r0', l: 'ine-pro', rf: r.root, rt: '', f: r.root, t: '', par: -1, hl: '', y: LANG['ine-pro'][4], d: 0, main: 1 }];
-  let ei = 0; const ne = r.n.filter(n => n[0] === 'en' && n[5]).length;
   r.n.forEach(([l, f, t, par, hl, kind, yr], j) => {
-    const pi = nodes.findIndex(n => n.l === par), pn = nodes[pi], loan = l === 'en' && kind;
-    const a = loan ? (-150 + 300 * (ne > 1 ? ei / (ne - 1) : .5)) * Math.PI / 180 : 0;
+    const pi = nodes.findIndex(n => n.l === par), pn = nodes[pi], loan = l === 'en' && kind ? 1 : 0;
     nodes.push({ key: 'r' + (j + 1), l, rf: f, rt: t, f, t, hl, par: pi, d: pn.d + 1, y: yr ? Math.max(yr, pn.y + 50) : Math.max(LANG[l][4], pn.y + 150),
-      bend: loan ? .22 * (ei % 2 ? 1 : -1) : j % 2 ? .12 : -.12, kind: kind || 'inh', en: l === 'en' ? 1 : 0,
-      ox: loan ? 15 * Math.cos(a) : 0, oy: loan ? 15 * Math.sin(a) : 0,
+      bend: j % 2 ? .12 : -.12, kind: kind || 'inh', en: l === 'en' ? 1 : 0, loan, ox: 0, oy: 0,
       w0: WID[Math.min(pn.d, 4)], w1: WID[Math.min(pn.d + 1, 4)], main: 1 });
-    if (loan) ei++;
   });
   // a loan can't arrive before its source language existed: pull the source earlier if needed
-  nodes.forEach(n => { if (!n.ox) return; const pn = nodes[n.par], gp = nodes[pn.par];
+  nodes.forEach(n => { if (!n.loan) return; const pn = nodes[n.par], gp = nodes[pn.par];
     if (pn.y > n.y - 50) pn.y = Math.max(gp ? gp.y + 50 : pn.y - 1, n.y - 50); n.y = Math.max(n.y, pn.y + 50); });
+  // the borrowed words settle in a ring around England, ordered by where they came from, so their paths fan in without crossing
+  const E = LANG.en, loans = nodes.filter(n => n.loan), brg = n => { const s = LANG[nodes[n.par].l]; return Math.atan2(E[1] - s[1], (s[2] - E[2]) * .62); };
+  loans.sort((a, b) => brg(a) - brg(b) || a.y - b.y);
+  loans.forEach((n, i) => { const a = (-140 + 280 * (loans.length > 1 ? i / (loans.length - 1) : .5)) * Math.PI / 180; n.ox = 17 * Math.cos(a); n.oy = 17 * Math.sin(a); });
+  const bySrc = new Map(); loans.forEach(n => { bySrc.has(n.par) || bySrc.set(n.par, []); bySrc.get(n.par).push(n); });
+  bySrc.forEach(g => g.forEach((n, j) => { n.bend = g.length > 1 ? .3 - .6 * j / (g.length - 1) : n.oy < 0 ? .18 : -.18; }));
   nodes.forEach(withSnd);
-  return { nodes, order: nodes.map((n, i) => i).sort((a, b) => nodes[a].y - nodes[b].y) };
+  return { nodes, order: nodes.map((n, i) => i).sort((a, b) => nodes[a].y - nodes[b].y), en: nodes.filter(n => n.en).sort((a, b) => a.y - b.y) };
+}
+// give every branch its own fixed character: how it wanders, where its root hairs sit, how old its wood is
+function prep(sc) {
+  const N = sc.nodes, depth = n => { let d = 0; while (n.par >= 0) { n = N[n.par]; d++; } return d; };
+  let maxD = 1; N.forEach(n => { if (!n.cous) { n.dd = depth(n); maxD = Math.max(maxD, n.dd); } });
+  N.forEach(n => {
+    const r = rng(hash(n.key + '|' + n.l + '|' + (n.rf || '')));
+    n.wp1 = r() * 6.28; n.wp2 = r() * 6.28; n.wf1 = 4 + r() * 3; n.wf2 = 9 + r() * 5; n.wa = .6 + r() * .8;
+    n.tone = n.cous ? 1 : n.dd / maxD; n.hairs = [];
+    if (n.par >= 0 && n.kind === 'inh') {
+      const a = LANG[N[n.par].l], b = LANG[n.l], cnt = Math.min(11, Math.round(Math.hypot((a[2] - b[2]) * .7, a[1] - b[1]) / 3.2));
+      for (let j = 0; j < cnt; j++) n.hairs.push({ t: (j + .25 + r() * .6) / (cnt + .3), side: j % 2 ? 1 : -1, ang: .45 + r() * .6, len: 5 + r() * 9 });
+    }
+  });
+  const rank = n => n.kind === 'cous' ? 0 : n.kind === 'bor' ? 2 : 1;
+  sc.edges = N.map((n, i) => i).filter(i => N[i].par >= 0).sort((a, b) => rank(N[a]) - rank(N[b]) || (N[a].dd || 0) - (N[b].dd || 0));
 }
 
-// ---------- labels: placed to avoid each other, then glide to their places ----------
-const LBL = new Map(); let settle = 0;
-function hlText(t, hl) {
-  if (!hl) return esc(t);
-  let i = t.indexOf(hl); if (i < 0) i = t.toLowerCase().indexOf(hl.toLowerCase());
-  return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<tspan class="hl">' + esc(t.slice(i, i + hl.length)) + '</tspan>' + esc(t.slice(i + hl.length));
+// ---------- drawing ----------
+let LK = 1, sT = 0, clock = 0;
+function drawRoot(n, a, full, pts, p, k, len) {
+  const m = pts.length - 1, w0 = n.w0 * k, w1 = n.w1 * k, L = new Array(m + 1), R = new Array(m + 1), tipF = p < 1 ? Math.min(1, (1 - p) / .08) : 0;
+  let wEnd = w1;
+  for (let i = 0; i <= m; i++) {
+    const q = pts[Math.min(i + 1, m)], o = pts[Math.max(i - 1, 0)], dx = q[0] - o[0], dy = q[1] - o[1], d = Math.hypot(dx, dy) || 1, t = (m ? i / m : 0) * p;
+    let w = (w0 + (w1 - w0) * t) * (1 + .09 * Math.sin(t * n.wf2 * 1.3 + n.wp1));
+    if (tipF) w *= 1 - tipF * (1 - (.28 + .72 * Math.min(1, (p - t) / .1)));
+    w /= 2; if (i === m) wEnd = w * 2;
+    L[i] = [pts[i][0] - dy / d * w, pts[i][1] + dx / d * w]; R[i] = [pts[i][0] + dy / d * w, pts[i][1] - dx / d * w];
+  }
+  const cA = mix('rootDeep', 'root', a.tone), cB = mix('rootDeep', 'root', n.tone);
+  // soft light under the root
+  trace(pts); ctx.strokeStyle = rgba('root', dark ? .13 : .09); ctx.lineWidth = (w0 + w1) / 2 + 7 * k; ctx.stroke();
+  // root hairs, each unfurling just after the growing tip passes
+  if (n.hairs.length && len > 46) {
+    ctx.beginPath();
+    for (const h of n.hairs) {
+      if (h.t >= p) continue;
+      const x = h.t * SEG, i = Math.min(SEG - 1, Math.floor(x)), f = x - i, u = full[i], v = full[i + 1];
+      let tx = v[0] - u[0], ty = v[1] - u[1]; const d = Math.hypot(tx, ty) || 1; tx /= d; ty /= d;
+      const bx = u[0] + (v[0] - u[0]) * f, by = u[1] + (v[1] - u[1]) * f, g = outCubic(clamp((p - h.t) / .1)), l = h.len * k * (.55 + n.w0 / 9) * Math.min(1.4, len / 150 + .5) * g;
+      const c = Math.cos(h.ang), s = Math.sin(h.ang) * h.side, hx = tx * c - ty * s, hy = tx * s + ty * c;
+      ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx + hx * l * .55 + tx * l * .28, by + hy * l * .55 + ty * l * .28, bx + hx * l + tx * l * .15, by + hy * l + ty * l * .15);
+    }
+    ctx.strokeStyle = cB; ctx.globalAlpha = .75; ctx.lineWidth = Math.max(.7, .85 * k); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  // the root itself: old wood dark, young wood lighter
+  const A = pts[0], B = full[SEG], gr = ctx.createLinearGradient(A[0], A[1], B[0], B[1]); gr.addColorStop(0, cA); gr.addColorStop(1, cB);
+  ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]); for (let i = 1; i <= m; i++) ctx.lineTo(L[i][0], L[i][1]); for (let i = m; i >= 0; i--) ctx.lineTo(R[i][0], R[i][1]); ctx.closePath();
+  ctx.fillStyle = gr; ctx.fill();
+  if (w0 > 3) { // a line of light along one side, a line of grain along the other
+    ctx.beginPath(); for (let i = 0; i <= m; i++) { const x = lerp(pts[i][0], L[i][0], .42), y = lerp(pts[i][1], L[i][1], .42); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.strokeStyle = rgba('rootHi', .5); ctx.lineWidth = Math.max(.7, (w0 + w1) * .08); ctx.stroke();
+  }
+  if (w0 > 4.4) {
+    ctx.beginPath(); for (let i = 0; i <= m; i++) { const x = lerp(pts[i][0], R[i][0], .5), y = lerp(pts[i][1], R[i][1], .5); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.strokeStyle = rgba('rootDeep', .4); ctx.lineWidth = .6; ctx.stroke();
+  }
+  return wEnd;
 }
-function layout(lab) {
-  const groups = [];
-  lab.forEach(o => { const g = groups.find(g => !!g.en === !!o.en && (o.en || Math.hypot(g.p[0] - o.p[0], g.p[1] - o.p[1]) < 34)); g ? g.items.push(o) : groups.push({ p: o.p, en: o.en, items: [o] }); });
-  const placed = [], res = [];
-  const pri = g => g.items.some(o => o.en) ? 0 : g.items.some(o => o.now) ? 1 : g.items.some(o => o.key === 'r0') ? 2 : 3 - Math.max(...g.items.map(o => o.y)) / 1e5;
-  groups.sort((a, b) => pri(a) - pri(b));
+function drawText(s, x, y, font, col, hl, alpha) {
+  ctx.font = font; ctx.globalAlpha = alpha; ctx.strokeStyle = C.sea; ctx.lineWidth = 3.8; ctx.strokeText(s, x, y);
+  let i = -1; if (hl) { i = s.indexOf(hl); if (i < 0) i = s.toLowerCase().indexOf(hl.toLowerCase()); }
+  ctx.fillStyle = col;
+  if (i < 0) ctx.fillText(s, x, y);
+  else { const a = s.slice(0, i), b = s.slice(i, i + hl.length), wa = tw(font, a), wb = tw(font, b); ctx.fillText(a, x, y); ctx.fillText(s.slice(i + hl.length), x + wa + wb, y); ctx.fillStyle = C.tip; ctx.fillText(b, x + wa, y); }
+  ctx.globalAlpha = 1;
+}
+
+// the English words of a root gather beside England as a tidy list; each one flies out from its dot as it arrives
+function bqSize() {
+  const E = scene && scene.en; if (!E || !E.length) return null;
+  const say = W >= 600; let cw = tw(F.h, 'ENGLISH'), sw = 0;
+  E.forEach(n => { cw = Math.max(cw, tw(F.e, n.roman)); if (say && n.say) sw = Math.max(sw, tw(F.es, n.say)); });
+  return { cw, w: cw + (sw ? sw + 10 : 0), h: E.length * F.erow + 20 };
+}
+function drawBouquet(age, newest) {
+  const E = scene.en, N = scene.nodes; if (!E || !E.length || T < E[0].y) return null;
+  const { cw, w, h } = bqSize(), c = E[0], cx = c.cx, cy = c.cy, R = 17 * LK + 10;
+  const left = [cx - R - 16 - w, cy - h / 2, 0], upL = [cx - R - 6 - w, cy - R - h + 6, 0], dnL = [cx - R - 6 - w, cy + R - 6, 0], up = [cx - w * .4, cy - R - 12 - h, 1], upR = [cx + R + 16, cy - R - h, 2];
+  const cands = W < 600 ? [up, upL, left, dnL, upR] : [left, upL, dnL, up, upR];
+  const ok = q => q[0] >= 6 && q[1] >= 6 && q[0] + w <= W - 6 && q[1] + h <= H - 6;
+  let q = cands.find(ok); if (!q) { q = cands[0]; q = [clamp(q[0], 6, Math.max(6, W - 6 - w)), clamp(q[1], 6, Math.max(6, H - 6 - h)), 2]; }
+  // glide between spots rather than jump
+  const b = scene.bqP || (scene.bqP = { x: q[0], y: q[1] }); b.tx = q[0]; b.ty = q[1];
+  const x0 = b.x, y0 = b.y, head = clamp(age(E[0]) / .4);
+  ctx.font = F.h; ctx.globalAlpha = head * .9; ctx.strokeStyle = C.sea; ctx.lineWidth = 3.5; ctx.strokeText('ENGLISH', x0, y0 + 10); ctx.fillStyle = C.bor; ctx.fillText('ENGLISH', x0, y0 + 10); ctx.globalAlpha = 1;
+  let rows = 0;
+  E.forEach((n, i) => {
+    if (T < n.y) return; rows = i + 1;
+    const ag = age(n), e = outCubic(clamp(ag / .6)), al = clamp(ag / .25), by = y0 + 20 + i * F.erow + F.erow * .72;
+    const x = lerp(n.sx + 8, x0, e), y = lerp(n.sy + 5, by, e), now = N[newest] === n;
+    drawText(n.roman, x, y, F.e, now ? C.tip : C.ink, now ? '' : n.hl, al);
+    if (w > cw && n.say) drawText(n.say, x + cw + 10, y, F.es, C.mute, '', al * e);
+  });
+  if (q[2] === 0 && rows) { // a stem from the list to England
+    const xr = x0 + w + 9, yt = y0 + 22, yb = y0 + 20 + rows * F.erow, ya = clamp(cy, yt, yb);
+    ctx.strokeStyle = rgba('bor', .5 * head); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(xr, yt); ctx.lineTo(xr, yb); ctx.moveTo(xr, ya); ctx.quadraticCurveTo((xr + cx - R) / 2, ya, cx - R + 5, cy); ctx.stroke();
+  }
+  return { x0: q[0] - 8, y0: q[1] - 4, x1: q[0] + w + 14, y1: q[1] + h + 4 };
+}
+
+// ---------- labels: each finds a free spot near its dot, keeps it while it can, and glides when it must move ----------
+const LBL = new Map();
+const hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+function layout(lab, obs, dots) {
+  const groups = [], small = W < 600;
+  lab.forEach(o => { const g = groups.find(g => Math.hypot(g.p[0] - o.p[0], g.p[1] - o.p[1]) < 30); g ? g.items.push(o) : groups.push({ p: o.p, items: [o] }); });
+  const pri = g => g.items.some(o => o.now) ? 0 : g.items.some(o => o.key === 'r0') ? 1 : g.items.every(o => o.c) ? 4 : 3 - Math.max(...g.items.map(o => o.y)) / 1e5;
+  groups.forEach(g => { g.pri = pri(g); }); groups.sort((a, b) => a.pri - b.pri);
+  const placed = obs.slice(), res = new Map();
   groups.forEach(g => {
     g.items.sort((a, b) => a.y - b.y);
-    const items = g.items.slice(g.items.some(o => o.en) ? -10 : -4), h = items.length * 34, wd = Math.max(...items.map(o => Math.max(o.f.length * 9, o.l.length * 7))) + 6;
-    const [px, py] = g.p, cands = [[1, -h / 2], [-1, -h / 2], [1, -h - 4], [1, 10], [-1, -h - 4], [-1, 10], [1, -h - 40], [1, 46]];
-    let best = null;
-    for (const [side, dy] of cands) {
-      const x0 = side > 0 ? px + 12 : px - 12 - wd, y0 = py + dy;
-      if (x0 < 4 || x0 + wd > W - 54 || y0 < 4 || y0 + h > H - 30) continue;
-      const box = { x0, y0, x1: x0 + wd, y1: y0 + h };
-      if (!placed.some(q => box.x0 < q.x1 && box.x1 > q.x0 && box.y0 < q.y1 && box.y1 > q.y0)) { best = box; best.free = 1; break; }
-      best = best || box;
+    const keep = small ? 2 : 4, rk = o => o.now ? 2e5 : o.key === 'r0' ? 1e5 : o.y, items = g.items.length > keep ? g.items.slice().sort((a, b) => rk(b) - rk(a)).slice(0, keep).sort((a, b) => a.y - b.y) : g.items, keys = new Set(g.items.map(o => o.key)), row = F.row, h = items.length * row - 5;
+    g.items.forEach(o => { o.w = Math.max(tw(o.c ? F.c : F.t, o.title), tw(F.s, o.sub)); });
+    const gw = Math.max(...items.map(o => o.w)), [px, py] = g.p, d = 12 * LK;
+    const cands = [[px + d, py - h / 2, 0], [px - d - gw, py - h / 2, 1], [px + d * .6, py - h - 7, 0], [px + d * .6, py + 9, 0], [px - d * .6 - gw, py - h - 7, 1], [px - d * .6 - gw, py + 9, 1],
+      [px - gw / 2, py - h - 12, 0], [px - gw / 2, py + 14, 0], [px + d + 24, py - h / 2, 0], [px - d - 24 - gw, py - h / 2, 1], [px - gw / 2, py - h - 36, 0], [px - gw / 2, py + 38, 0]];
+    const id = items[items.length - 1].key, st = LBL.get(id), order = cands.map((c, i) => i);
+    if (st && st.cand != null) { order.splice(order.indexOf(st.cand), 1); order.unshift(st.cand); }
+    const mine = dots.filter(q => !keys.has(q.key));
+    let best = null, bi = -1, fb = null, fbi = -1;
+    for (const i of order) {
+      const [x0, y0] = cands[i], box = { x0: x0 - 3, y0: y0 - 2, x1: x0 + gw + 3, y1: y0 + h + 2 };
+      if (box.x0 < 2 || box.x1 > W - 2 || box.y0 < 2 || box.y1 > H - 2) continue;
+      if (!fb) { fb = box; fbi = i; }
+      if (placed.some(q => hit(box, q)) || mine.some(q => hit(box, q))) continue;
+      best = box; bi = i; break;
     }
-    if (!(best && best.free) && pri(g) > 1.5) return; // no room: keep the dot, drop the label
-    if (!best) best = { x0: clamp(px + 12, 4, W - 54 - wd), y0: clamp(py - h / 2, 4, H - 30 - h) };
-    best.x1 = best.x0 + wd; best.y1 = best.y0 + h; placed.push(best);
-    items.forEach((o, j) => res.push({ o, dx: best.x0 - o.p[0], dy: best.y0 + 14 + j * 34 - o.p[1] }));
+    if (!best) { if (g.pri > 1.5) return; best = fb; bi = fbi; if (!best) { const x0 = clamp(px + d, 4, Math.max(4, W - 4 - gw)), y0 = clamp(py - h / 2, 4, Math.max(4, H - 4 - h)); best = { x0: x0 - 3, y0: y0 - 2, x1: x0 + gw + 3, y1: y0 + h + 2 }; bi = 0; } }
+    placed.push(best);
+    const right = cands[bi][2] === 1;
+    items.forEach((o, j) => res.set(o.key, { x: right ? best.x1 - 3 - o.w : best.x0 + 3, y: best.y0 + 2 + j * row, cand: o.key === id ? bi : null, right }));
   });
   return res;
 }
 
-// ---------- drawing ----------
-function draw() {
-  if (!scene || !proj) return;
-  const k = Math.min(1.6, .8 + zt.k * .2), N = scene.nodes, out = [], lab = [], glow = [];
-  N.forEach(n => { const r = Rw(n.l) * zt.k; if (r && T >= n.y) { const p = P(n.l); out.push(`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r * (.6 + .4 * clamp(age(n.y) / .6)))}" fill="url(#soft)" opacity="${f1(clamp(age(n.y) / .6))}"/>`); } });
+function render(dt) {
+  if (!scene || !proj) return false;
+  const N = scene.nodes, zk = zt.k, k = LK = Math.min(1.6, .8 + zk * .2) * (W < 600 ? .88 : 1), nSt = Math.max(1, stopsT.length - 1);
+  sT = y2s(T); const done = sT >= .999, age = n => done ? 9 : (sT - n.s0) * nSt; // in "stops" since reached; all settled at the end
+  let busy = false;
+  // sea, grid and land
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1; ctx.setLineDash([]);
+  ctx.fillStyle = C.sea; ctx.fillRect(0, 0, W, H);
+  ctx.setTransform(DPR * zk, 0, 0, DPR * zk, DPR * zt.x, DPR * zt.y); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.strokeStyle = C.grat; ctx.lineWidth = .7 / zk; ctx.stroke(gratP);
+  if (landP) { ctx.strokeStyle = C.shore; ctx.lineWidth = 7 / zk; ctx.stroke(landP); ctx.fillStyle = C.land; ctx.fill(landP); ctx.strokeStyle = C.edge; ctx.lineWidth = .7 / zk; ctx.stroke(landP); }
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  N.forEach(n => { n.cx = zt.x + zk * n.wx; n.cy = zt.y + zk * n.wy; n.sx = n.cx + (n.ox || 0) * k; n.sy = n.cy + (n.oy || 0) * k; });
+  // soft homelands of the oldest, reconstructed languages
   N.forEach(n => {
-    if (n.par < 0) return;
-    const a = N[n.par], p = clamp((T - a.y) / (n.y - a.y));
-    if (p <= 0) return;
-    const A = Pn(a), B = Pn(n);
-    if (Math.hypot(A[0] - B[0], A[1] - B[1]) < 3) return;
-    const pts = partial(curve(A, B, n.bend), p);
-    if (n.kind === 'cous') out.push(`<path d="${line(pts)}" fill="none" stroke="var(--cous)" stroke-width="${f1(1.3 * k)}" stroke-linecap="round"/>`);
-    else if (n.kind === 'bor') out.push(`<path d="${line(pts)}" fill="none" stroke="var(--bor)" stroke-width="${f1(2.4 * k)}" stroke-dasharray="${f1(7 * k)} ${f1(5 * k)}" stroke-linecap="round"/>`);
-    else {
-      const w0 = n.w0 * k, w1 = w0 + (n.w1 * k - w0) * p;
-      out.push(`<path d="${taper(pts, w0, w1)}" fill="var(--root)"/>`);
-      if (w0 > 3) out.push(`<path d="${line(pts)}" fill="none" stroke="var(--rootHi)" stroke-width="${f1(Math.max(.8, w1 * .22))}" stroke-linecap="round" opacity=".55"/>`);
-    }
-    if (p < 1) { const e = pts[pts.length - 1]; glow.push(`<circle cx="${f1(e[0])}" cy="${f1(e[1])}" r="${f1(16 * k)}" fill="url(#glow)"/><circle cx="${f1(e[0])}" cy="${f1(e[1])}" r="${f1(3.5 * k)}" fill="var(--tip)"/>`); }
+    if (!n.wr || T < n.y) return;
+    const a = clamp(age(n) / .6), r = n.wr * zk * (.6 + .4 * outCubic(a)), g = ctx.createRadialGradient(n.cx, n.cy, 0, n.cx, n.cy, r);
+    g.addColorStop(0, rgba('root', .24 * a)); g.addColorStop(.7, rgba('root', .08 * a)); g.addColorStop(1, rgba('root', 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.cx, n.cy, r, 0, 6.2832); ctx.fill();
   });
-  out.push(...glow);
+  // branches
+  const tips = [];
+  for (const i of scene.edges) {
+    const n = N[i], a = N[n.par], p = n.y > a.y ? clamp((T - a.y) / (n.y - a.y)) : T >= n.y ? 1 : 0;
+    if (p <= 0) continue;
+    const A = [a.sx, a.sy], B = [n.sx, n.sy], len = Math.hypot(A[0] - B[0], A[1] - B[1]);
+    if (len < 3) continue;
+    const full = curvePts(A, B, n, n.kind !== 'bor'), pts = partial(full, p); let w = 2 * k;
+    if (n.kind === 'cous') { trace(pts); ctx.strokeStyle = C.cous; ctx.lineWidth = 1.2 * k; ctx.stroke(); }
+    else if (n.kind === 'bor') {
+      trace(pts); ctx.strokeStyle = rgba('bor', dark ? .16 : .12); ctx.lineWidth = 7 * k; ctx.stroke();
+      ctx.setLineDash([6.5 * k, 5.5 * k]); ctx.strokeStyle = C.bor; ctx.lineWidth = 2.1 * k; ctx.stroke(); ctx.setLineDash([]); w = 2.4 * k;
+    } else w = drawRoot(n, a, full, pts, p, k, len);
+    if (p < 1) tips.push({ pts, w, c: n.kind === 'cous' });
+  }
+  // growing tips: a warm trail and a glowing point
+  const pulse = playing && !reduce ? 1 + .14 * Math.sin(clock * 6) : 1;
+  for (const { pts, w, c } of tips) {
+    const m = pts.length - 1, e = pts[m], s = pts[Math.max(0, m - 7)], r = (c ? 8 : 14) * k * pulse;
+    if (m > 1 && !c) { const g = ctx.createLinearGradient(s[0], s[1], e[0], e[1]); g.addColorStop(0, rgba('tip', 0)); g.addColorStop(1, rgba('tip', .9)); trace(pts.slice(Math.max(0, m - 7))); ctx.strokeStyle = g; ctx.lineWidth = Math.max(2, w * .8); ctx.stroke(); }
+    const g = ctx.createRadialGradient(e[0], e[1], 0, e[0], e[1], r); g.addColorStop(0, rgba('tip', .42)); g.addColorStop(1, rgba('tip', 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e[0], e[1], r, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = C.tip; ctx.beginPath(); ctx.arc(e[0], e[1], (c ? 2 : 3.3) * k, 0, 6.2832); ctx.fill();
+    if (!c) { ctx.fillStyle = rgba('rootHi', .9); ctx.beginPath(); ctx.arc(e[0], e[1], 1.2 * k, 0, 6.2832); ctx.fill(); }
+  }
+  // stops
   let newest = -1;
   N.forEach((n, i) => { if (n.main && T >= n.y && (newest < 0 || n.y > N[newest].y || (n.y === N[newest].y && i < newest && !curR))) newest = i; });
+  const lab = [], dots = [];
   N.forEach((n, i) => {
     if (T < n.y) return;
-    const p = Pn(n), now = i === newest, a = clamp(age(n.y) / .3), pop = 1 + 2.2 * Math.pow(a - 1, 3) + 1.2 * Math.pow(a - 1, 2);
-    const r = (n.cous ? 3 : n.key === 'r0' ? 7 : now ? 6 : 4) * k * pop;
-    out.push(n.cous ? `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r)}" fill="var(--cous)"/>`
-      : `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r)}" fill="${now || (curR && n.en) ? 'var(--tip)' : n.key === 'r0' ? 'var(--root)' : 'var(--sea)'}" stroke="${now ? 'var(--sea)' : n.kind === 'bor' && N[n.par] ? 'var(--bor)' : 'var(--root)'}" stroke-width="2"/>`);
-    if (curR && W < 600 && !(now || i === 0)) return;
-    lab.push({ key: n.key, en: curR && n.en, p, f: n.roman, hl: n.hl, l: LANG[n.l][0] + (n.say ? ' · ' + n.say : ''), now, c: n.cous, y: n.y, al: clamp(age(n.y) / .45) });
+    const ag = age(n), now = i === newest, a = clamp(ag / .3), pop = Math.max(.01, 1 + 2.2 * Math.pow(a - 1, 3) + 1.2 * Math.pow(a - 1, 2));
+    const r = (n.cous ? 2.6 : n.par < 0 ? 6.5 : now ? 6 : curR && n.en ? 4.2 : 4) * k * pop, x = n.sx, y = n.sy;
+    const rp = clamp(ag / .8);
+    if (rp < 1 && !n.cous && !reduce) { ctx.strokeStyle = rgba(now ? 'tip' : 'root', .55 * (1 - rp)); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r + 20 * k * outCubic(rp), 0, 6.2832); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832);
+    if (n.cous) { ctx.fillStyle = C.cous; ctx.fill(); }
+    else {
+      if (now) { const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.6); g.addColorStop(0, rgba('tip', .35)); g.addColorStop(1, rgba('tip', 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2.6, 0, 6.2832); ctx.fill(); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); }
+      ctx.fillStyle = now || (curR && n.en) ? C.tip : n.par < 0 ? mix('rootDeep', 'root', .2) : C.sea; ctx.fill();
+      ctx.strokeStyle = now || (curR && n.en) ? C.sea : n.kind === 'bor' && N[n.par] ? C.bor : n.par < 0 ? C.sea : mix('rootDeep', 'root', n.tone); ctx.lineWidth = curR && n.en && !now ? 1.4 : 2; ctx.stroke();
+      if (n.par < 0) { ctx.strokeStyle = rgba('root', .45); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r + 4 * k, 0, 6.2832); ctx.stroke(); }
+    }
+    if (!n.cous) dots.push({ key: n.key, x0: x - r - 2, y0: y - r - 2, x1: x + r + 2, y1: y + r + 2 });
+    if (curR && n.en) return; // English words of a root are listed together, below
+    lab.push({ key: n.key, p: [x, y], title: n.roman, hl: n.hl, sub: LANG[n.l][0] + (n.say ? ' · ' + n.say : ''), now, c: n.cous, y: n.y, al: clamp(ag / .45) });
   });
-  let moving = false;
-  layout(lab).forEach(({ o, dx, dy }) => {
-    let s = LBL.get(o.key);
-    if (!s) { s = { dx, dy }; LBL.set(o.key, s); }
-    s.dx += (dx - s.dx) * .2; s.dy += (dy - s.dy) * .2;
-    if (Math.abs(dx - s.dx) + Math.abs(dy - s.dy) > .6) moving = true;
-    const x = f1(o.p[0] + s.dx), y = o.p[1] + s.dy;
-    out.push(`<g class="lbl" opacity="${o.al.toFixed(2)}"><text x="${x}" y="${f1(y)}" class="${o.c ? 'c' : 'f'}${o.now ? ' now' : ''}">${hlText(o.f, o.hl)}</text><text x="${x}" y="${f1(y + 15)}">${esc(o.l)}</text></g>`);
+  // labels
+  const obs = [{ x0: W - 58, y0: 0, x1: W, y1: 156 }]; if (legBox) obs.push(legBox);
+  if (curR) {
+    const bb = drawBouquet(age, newest); if (bb) obs.push(bb);
+    const b = scene.bqP; if (b) { const f = reduce ? 1 : 1 - Math.exp(-dt * 7); b.x += (b.tx - b.x) * f; b.y += (b.ty - b.y) * f; if (Math.abs(b.tx - b.x) + Math.abs(b.ty - b.y) > .4) busy = true; else { b.x = b.tx; b.y = b.ty; } }
+  }
+  const res = layout(lab, obs, dots), fm = reduce ? 1 : 1 - Math.exp(-dt * 9), fa = reduce ? 1 : 1 - Math.exp(-dt * 7);
+  lab.forEach(o => {
+    const t = res.get(o.key); let s = LBL.get(o.key);
+    if (!s) { if (!t) return; s = { dx: t.x - o.p[0], dy: t.y - o.p[1], a: 0, cand: null }; LBL.set(o.key, s); }
+    if (t) {
+      const dx = t.x - o.p[0], dy = t.y - o.p[1]; if (t.cand != null) s.cand = t.cand;
+      if (s.a < .03) { s.dx = dx; s.dy = dy; } // invisible: no need to glide
+      s.dx += (dx - s.dx) * fm; s.dy += (dy - s.dy) * fm; s.a += (1 - s.a) * fa;
+      if (Math.abs(dx - s.dx) + Math.abs(dy - s.dy) > .4 || s.a < .98) busy = true; else { s.dx = dx; s.dy = dy; s.a = 1; }
+    } else { s.a += (0 - s.a) * fa; if (s.a > .02) busy = true; else s.a = 0; }
+    const al = s.a * o.al; if (al < .02) return;
+    const x = Math.round(o.p[0] + s.dx), y = o.p[1] + s.dy + (reduce ? 0 : (1 - outCubic(o.al)) * 8);
+    if (t) s.right = t.right;
+    const ft = o.c ? F.c : F.t, w = o.w || 0;
+    drawText(o.title, x + (s.right ? w - tw(ft, o.title) : 0), y + 13, ft, o.now ? C.tip : o.c ? C.cous : C.ink, o.now ? '' : o.hl, al);
+    drawText(o.sub, x + (s.right ? w - tw(F.s, o.sub) : 0), y + 27, F.s, C.mute, '', al * (o.c ? .85 : 1));
   });
-  gTop.html(out.join(''));
-  if (moving && !playing && !settle) settle = requestAnimationFrame(() => { settle = 0; draw(); });
-  $('stops').querySelectorAll('li').forEach(li => { const i = +li.dataset.i; li.classList.toggle('on', T >= N[i].y); li.classList.toggle('cur', i === newest); });
-  $('yr').textContent = fmtY(yearOf(T));
+  // the journey list, the year, and reading aloud
+  const reachedN = N.reduce((c, n) => c + (T >= n.y ? 1 : 0), 0);
+  if (reachedN !== listSig[0] || newest !== listSig[1]) {
+    LIS.forEach(li => { const i = +li.dataset.i; li.classList.toggle('on', T >= N[i].y); li.classList.toggle('cur', i === newest); });
+    if (playing && newest !== listSig[1] && sideScroll.matches) {
+      const li = LIS.find(li => +li.dataset.i === newest), as = $('side');
+      if (li && as.scrollHeight > as.clientHeight + 4) {
+        const rel = li.getBoundingClientRect().top - as.getBoundingClientRect().top, ch = as.clientHeight;
+        if (rel > ch * .72 || rel < 40) as.scrollTo({ top: Math.max(0, rel + as.scrollTop - ch * .45), behavior: reduce ? 'auto' : 'smooth' });
+      }
+    }
+    listSig = [reachedN, newest];
+  }
+  const yt = fmtY(yearOf(T)); if (yt !== yrShown) $('yr').textContent = yrShown = yt;
   if (speakOn && playing && newest >= 0 && N[newest].key !== lastSaid) { lastSaid = N[newest].key; if (canSay(N[newest])) say(N[newest]); }
+  return busy;
 }
+let LIS = [], listSig = [-1, -2], yrShown = '';
+const sideScroll = matchMedia('(min-width: 861px)');
 
-// ---------- camera ----------
-function view(codes, maxK) {
+// ---------- camera: a soft spring that leads the growth instead of jumping after it ----------
+let camMode = null; const cam = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 };
+function view(items, maxK, en) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  codes.forEach(l => { const p = Pw(l), r = Rw(l) * .7; x0 = Math.min(x0, p[0] - r); y0 = Math.min(y0, p[1] - r); x1 = Math.max(x1, p[0] + r); y1 = Math.max(y1, p[1] + r); });
-  const padX = W < 600 ? 24 : Math.min(220, W * .28), padY = W < 600 ? 36 : 90;
-  const k = clamp(Math.min((W - padX * 1.6) / Math.max(1, x1 - x0), (H - padY * 2) / Math.max(1, y1 - y0)), 1, maxK);
-  return { cx: (x0 + x1) / 2 - (W < 600 ? 0 : padX * .25 / k), cy: (y0 + y1) / 2, k };
+  items.forEach(([x, y, r]) => { x0 = Math.min(x0, x - r); y0 = Math.min(y0, y - r); x1 = Math.max(x1, x + r); y1 = Math.max(y1, y + r); });
+  const s = W < 600, bq = en && bqSize(); let padL = s ? 22 : 44, padR = s ? 44 : Math.min(180, W * .19), padT = s ? 44 : 76, padB = s ? 46 : 84;
+  if (bq) { if (s) padT += Math.min(bq.h + 16, H * .3); else padL += bq.w + 36; }
+  const k = clamp(Math.min((W - padL - padR) / Math.max(1, x1 - x0), (H - padT - padB) / Math.max(1, y1 - y0)), 1, maxK);
+  return { cx: (x0 + x1) / 2 - (padL - padR) / (2 * k), cy: (y0 + y1) / 2 - (padT - padB) / (2 * k), k };
 }
 const toT = v => d3.zoomIdentity.translate(W / 2 - v.k * v.cx, H / 2 - v.k * v.cy).scale(v.k);
-function fit(animate) {
-  if (!scene) return;
-  const t = toT(view(scene.nodes.map(n => n.l), 8));
-  (animate ? svg.transition().duration(900).ease(d3.easeCubicInOut) : svg).call(zoom.transform, t);
+function setCam(v) { zt = toT(v); cv.__zoom = zt; }
+function camTarget() {
+  const N = scene.nodes, it = []; let en = false;
+  if (camMode === 'fit' || reduce) { N.forEach(n => it.push([n.wx, n.wy, n.wr * .7])); return view(it, 8, !!(scene.en && scene.en.length)); }
+  N.forEach(n => {
+    const a = N[n.par];
+    if (T >= n.y) { it.push([n.wx, n.wy, n.wr * .7]); if (n.en) en = true; }
+    else if (a && T > a.y) { // look a little ahead of each growing tip, so the camera is already moving when the root gets there
+      const p = (T - a.y) / (n.y - a.y), q = Math.min(1, p + .4 * Math.min(1, p / .25));
+      it.push([lerp(a.wx, n.wx, q), lerp(a.wy, n.wy, q), 0]); if (n.en && q > .5) en = true;
+    }
+  });
+  return view(it, 4.5, en && !!curR);
 }
-function reached() { const N = scene.nodes; return N.filter(n => T >= n.y || (n.par >= 0 && T > N[n.par].y)).map(n => n.l); }
-function chase(dt) {
-  const tg = view(reached(), 4.5), c = zt.invert([W / 2, H / 2]), f = 1 - Math.exp(-dt * 1.8);
-  const k = Math.exp(Math.log(zt.k) + (Math.log(tg.k) - Math.log(zt.k)) * f);
-  svg.call(zoom.transform, toT({ cx: c[0] + (tg.cx - c[0]) * f, cy: c[1] + (tg.cy - c[1]) * f, k }));
+function camGo(m) {
+  if (!camMode) { const c = zt.invert([W / 2, H / 2]); cam.x = c[0]; cam.y = c[1]; cam.z = Math.log(zt.k); cam.vx = cam.vy = cam.vz = 0; }
+  camMode = m; sel.interrupt(); invalidate();
+}
+function camSnap() { if (!scene) return; if (!camMode) camMode = 'fit'; const t = camTarget(); cam.x = t.cx; cam.y = t.cy; cam.z = Math.log(t.k); cam.vx = cam.vy = cam.vz = 0; setCam(t); }
+function camStep(dt) {
+  if (!camMode || !scene) return false;
+  const t = camTarget(), tz = Math.log(t.k);
+  if (reduce) { cam.x = t.cx; cam.y = t.cy; cam.z = tz; setCam(t); return false; }
+  const w = camMode === 'fit' ? 3.2 : 2.2, e = Math.exp(-w * dt);
+  const sp = (x, v, g) => { const d = cam[x] - g, u = (cam[v] + w * d) * dt; cam[v] = (cam[v] - w * u) * e; cam[x] = g + (d + u) * e; };
+  sp('x', 'vx', t.cx); sp('y', 'vy', t.cy); sp('z', 'vz', tz);
+  const k = Math.exp(cam.z), still = (Math.abs(cam.x - t.cx) + Math.abs(cam.y - t.cy)) * k < .3 && Math.abs(cam.z - tz) < .002 && (Math.abs(cam.vx) + Math.abs(cam.vy)) * k < 2;
+  if (still) { cam.x = t.cx; cam.y = t.cy; cam.z = tz; cam.vx = cam.vy = cam.vz = 0; }
+  setCam({ cx: cam.x, cy: cam.y, k: Math.exp(cam.z) });
+  return !still;
 }
 
 // ---------- side panel ----------
@@ -433,16 +649,20 @@ function stopsHTML() {
     return `<li data-i="${i}"><span class="yr">${fmtY(yearOf(n.y))}</span><span class="dot${!curR && cur.n[i] && cur.n[i][4] === 'bor' ? ' b' : ''}"></span><span class="st"><span class="fm">${hiHTML(n.roman, n.hl)}</span>${n.say ? `<span class="sy">${esc(n.say)}</span>` : ''}${sayb}<br><span class="ln">${ln}</span>${extra ? `<br><span class="ex">${extra}</span>` : ''}</span></li>`;
   }).join('');
 }
+function renderStops() { $('stops').innerHTML = stopsHTML(); LIS = [...$('stops').querySelectorAll('li')]; listSig = [-1, -2]; markSay(); }
+let autoT = 0;
 function start() {
+  prep(scene); place();
   stopsT = [...new Set(scene.nodes.map(n => n.y))].sort((a, b) => a - b);
+  scene.nodes.forEach(n => { n.s0 = y2s(n.y); });
   LBL.clear(); lastSaid = '';
-  $('stops').innerHTML = stopsHTML(); markSay();
+  renderStops();
   loadPack(curR ? 'r-' + curR.r.id : 'w-' + cur.w);
   $('ticks').innerHTML = stopsT.map(y => `<span style="left:${(y2s(y) * 100).toFixed(2)}%"></span>`).join('');
   T = stopsT[0]; $('t').value = 0;
-  svg.interrupt().transition().duration(900).ease(d3.easeCubicInOut).call(zoom.transform, toT(view(reached(), 4.5)));
-  draw();
-  setTimeout(() => play(true), 950);
+  if (sideScroll.matches) $('side').scrollTop = 0;
+  camGo('chase');
+  clearTimeout(autoT); autoT = setTimeout(() => play(true), 950);
 }
 
 function rootFor(w) { const lw = w.toLowerCase(); return ROOTS.find(r => r.en.some(e => e.toLowerCase() === lw)); }
@@ -494,42 +714,46 @@ function setMode(m, quiet) {
   if (!quiet) { if (m === 'root') showRoot((curR && curR.r.id) || 'es'); else show((cur && cur.w) || 'tea'); }
 }
 
-// ---------- playback ----------
-let last = 0;
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-function frame(ts) {
-  if (!playing) return;
-  const dt = last ? Math.min(.1, (ts - last) / 1000) : 0; last = ts;
-  const n = Math.max(1, stopsT.length - 1);
-  let s = y2s(T) + dt / (1.9 * n);
-  if (s >= 1) { T = s2y(1); $('t').value = 1000; stop(); draw(); if (follow) fit(true); return; }
-  T = s2y(s); $('t').value = Math.round(s * 1000);
-  if (follow && !reduce) chase(dt); else draw();
-  requestAnimationFrame(frame);
+// ---------- playback: one loop drives time, camera and labels, and rests when nothing moves ----------
+let raf = 0, lastTs = 0;
+function invalidate() { if (!raf) raf = requestAnimationFrame(tick); }
+function tick(ts) {
+  raf = 0;
+  const dt = lastTs ? Math.min(.05, (ts - lastTs) / 1000) : 1 / 60; lastTs = ts; clock += dt;
+  let busy = false;
+  if (playing) {
+    const s = y2s(T) + dt / (1.9 * Math.max(1, stopsT.length - 1));
+    if (s >= 1) { T = s2y(1); $('t').value = 1000; stop(); if (camMode) camMode = 'fit'; }
+    else { T = s2y(s); $('t').value = Math.round(s * 1000); }
+    busy = true;
+  }
+  if (camStep(dt)) busy = true;
+  if (render(dt)) busy = true;
+  if (busy) invalidate(); else lastTs = 0;
 }
 function play(auto) {
   if (playing || !scene) return;
   if (y2s(T) >= .999) { T = stopsT[0]; LBL.clear(); }
-  playing = true; follow = true; last = 0; lastSaid = '';
+  playing = true; lastSaid = ''; camGo('chase');
   $('pico').innerHTML = '<path d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z"/>'; $('play').setAttribute('aria-label', 'Pause');
-  requestAnimationFrame(frame);
+  invalidate();
 }
-function stop() { playing = false; $('pico').innerHTML = '<path d="M5 3l12 7-12 7z"/>'; $('play').setAttribute('aria-label', 'Play'); }
+function stop() { playing = false; clearTimeout(autoT); $('pico').innerHTML = '<path d="M5 3l12 7-12 7z"/>'; $('play').setAttribute('aria-label', 'Play'); }
 $('play').onclick = () => playing ? stop() : play();
-$('t').oninput = e => { stop(); T = s2y(e.target.value / 1000); draw(); };
+$('t').oninput = e => { stop(); T = s2y(e.target.value / 1000); invalidate(); };
 $('stops').onclick = e => {
   const sb = e.target.closest('.say'); if (sb) { say(scene.nodes[+sb.dataset.i]); return; }
   const li = e.target.closest('li'); if (!li) return;
-  stop(); T = scene.nodes[+li.dataset.i].y; $('t').value = Math.round(y2s(T) * 1000); draw();
+  stop(); T = scene.nodes[+li.dataset.i].y; $('t').value = Math.round(y2s(T) * 1000); invalidate();
 };
 $('sayw').onclick = () => scene && say(scene.nodes[0]);
 $('voice').onclick = () => {
   speakOn = !speakOn; $('voice').setAttribute('aria-pressed', speakOn);
   if (speakOn && !voices.length) $('msg').textContent = 'This device has no speech voices, so words cannot be read aloud.';
 };
-$('zin').onclick = () => { follow = false; svg.transition().duration(300).call(zoom.scaleBy, 1.6); };
-$('zout').onclick = () => { follow = false; svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.6); };
-$('zfit').onclick = () => { follow = false; fit(true); };
+$('zin').onclick = () => { camMode = null; sel.transition().duration(300).call(zoom.scaleBy, 1.6); };
+$('zout').onclick = () => { camMode = null; sel.transition().duration(300).call(zoom.scaleBy, 1 / 1.6); };
+$('zfit').onclick = () => camGo('fit');
 const findRoot = w => ROOTS.find(r => r.id === w || r.mean.toLowerCase() === w || norm(r.root) === norm(w)) || rootFor(w);
 $('find').onsubmit = e => {
   e.preventDefault(); const w = $('q').value.trim().toLowerCase(); if (!w) return;
@@ -548,13 +772,13 @@ function route() {
   else if (h && BY.has(h)) { if (h !== cur?.w || mode !== 'word') show(h); }
 }
 window.addEventListener('hashchange', route);
-const ro = new ResizeObserver(() => { const w = fig.clientWidth, h = fig.clientHeight; if (w === W && h === H) return; size(); if (scene) { LBL.clear(); fit(false); draw(); } });
+const ro = new ResizeObserver(() => { const w = fig.clientWidth, h = fig.clientHeight; if (w === W && h === H) return; size(); if (scene) { LBL.clear(); scene.bqP = null; camSnap(); } invalidate(); });
 
 const optional = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
 Promise.all([optional('data/sounds.json'), optional('audio/index.json')]).then(([snd, packs]) => {
   if (snd) for (const k in snd) SND.set(k, snd[k]);
   PACKS = packs || {};
-  if (scene) { scene.nodes.forEach(withSnd); $('stops').innerHTML = stopsHTML(); markSay(); loadPack(curR ? 'r-' + curR.r.id : 'w-' + cur.w); draw(); }
+  if (scene) { scene.nodes.forEach(withSnd); renderStops(); loadPack(curR ? 'r-' + curR.r.id : 'w-' + cur.w); invalidate(); }
 });
 Promise.all(['data/land.json', 'data/languages.json', 'data/words.json', 'data/roots.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([topo, langs, words, roots]) => {
@@ -562,7 +786,6 @@ Promise.all(['data/land.json', 'data/languages.json', 'data/words.json', 'data/r
     LANG = langs; WORDS = words; ROOTS = roots; words.forEach(w => BY.set(w.w, w));
     setMode('word', true);
     $('load').remove();
-    svg.insert('defs', ':first-child').html(`<radialGradient id="soft"><stop offset="0" stop-color="var(--root)" stop-opacity=".26"/><stop offset="1" stop-color="var(--root)" stop-opacity="0"/></radialGradient><radialGradient id="glow"><stop offset="0" stop-color="var(--tip)" stop-opacity=".45"/><stop offset="1" stop-color="var(--tip)" stop-opacity="0"/></radialGradient>`);
     size(); ro.observe(fig);
     const h = decodeURIComponent(location.hash.slice(1));
     if (h.startsWith('root-') || (h && BY.has(h))) route(); else show('tea');
