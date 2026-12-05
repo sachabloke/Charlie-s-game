@@ -243,6 +243,7 @@ function size() {
 }
 const Pw = code => proj([LANG[code][2], LANG[code][1]]);
 const P = code => zt.apply(Pw(code));
+const Pn = n => { const p = P(n.l); return n.ox ? [p[0] + n.ox, p[1] + n.oy] : p; };
 const Rw = code => { const l = LANG[code]; if (!l[3]) return 0; const a = Pw(code), b = proj([l[2], l[1] + l[3] / 111]); return Math.abs(a[1] - b[1]); };
 
 function curve(a, b, bend) {
@@ -282,7 +283,7 @@ function y2s(y) {
   }
   return 1;
 }
-const age = y => (y2s(T) - y2s(y)) * Math.max(1, stopsT.length - 1); // in "stops" since reached
+const age = y => y2s(T) >= .999 ? 9 : (y2s(T) - y2s(y)) * Math.max(1, stopsT.length - 1); // in "stops" since reached; all settled at the end
 
 // ---------- one scene shape for both modes ----------
 function sceneWord(r) {
@@ -299,11 +300,19 @@ function sceneWord(r) {
 function sceneRoot(r) {
   const WID = [9, 5.5, 3.2, 2.2, 1.8];
   const nodes = [{ key: 'r0', l: 'ine-pro', rf: r.root, rt: '', f: r.root, t: '', par: -1, hl: '', y: LANG['ine-pro'][4], d: 0, main: 1 }];
-  r.n.forEach(([l, f, t, par, hl], j) => {
-    const pi = nodes.findIndex(n => n.l === par), pn = nodes[pi];
-    nodes.push({ key: 'r' + (j + 1), l, rf: f, rt: t, f, t, hl, par: pi, d: pn.d + 1, y: Math.max(LANG[l][4], pn.y + 150), bend: j % 2 ? .12 : -.12, kind: 'inh',
+  let ei = 0; const ne = r.n.filter(n => n[0] === 'en' && n[5]).length;
+  r.n.forEach(([l, f, t, par, hl, kind, yr], j) => {
+    const pi = nodes.findIndex(n => n.l === par), pn = nodes[pi], loan = l === 'en' && kind;
+    const a = loan ? (-150 + 300 * (ne > 1 ? ei / (ne - 1) : .5)) * Math.PI / 180 : 0;
+    nodes.push({ key: 'r' + (j + 1), l, rf: f, rt: t, f, t, hl, par: pi, d: pn.d + 1, y: yr ? Math.max(yr, pn.y + 50) : Math.max(LANG[l][4], pn.y + 150),
+      bend: loan ? .22 * (ei % 2 ? 1 : -1) : j % 2 ? .12 : -.12, kind: kind || 'inh', en: l === 'en' ? 1 : 0,
+      ox: loan ? 15 * Math.cos(a) : 0, oy: loan ? 15 * Math.sin(a) : 0,
       w0: WID[Math.min(pn.d, 4)], w1: WID[Math.min(pn.d + 1, 4)], main: 1 });
+    if (loan) ei++;
   });
+  // a loan can't arrive before its source language existed: pull the source earlier if needed
+  nodes.forEach(n => { if (!n.ox) return; const pn = nodes[n.par], gp = nodes[pn.par];
+    if (pn.y > n.y - 50) pn.y = Math.max(gp ? gp.y + 50 : pn.y - 1, n.y - 50); n.y = Math.max(n.y, pn.y + 50); });
   nodes.forEach(withSnd);
   return { nodes, order: nodes.map((n, i) => i).sort((a, b) => nodes[a].y - nodes[b].y) };
 }
@@ -317,20 +326,23 @@ function hlText(t, hl) {
 }
 function layout(lab) {
   const groups = [];
-  lab.forEach(o => { const g = groups.find(g => Math.hypot(g.p[0] - o.p[0], g.p[1] - o.p[1]) < 34); g ? g.items.push(o) : groups.push({ p: o.p, items: [o] }); });
+  lab.forEach(o => { const g = groups.find(g => !!g.en === !!o.en && (o.en || Math.hypot(g.p[0] - o.p[0], g.p[1] - o.p[1]) < 34)); g ? g.items.push(o) : groups.push({ p: o.p, en: o.en, items: [o] }); });
   const placed = [], res = [];
+  const pri = g => g.items.some(o => o.en) ? 0 : g.items.some(o => o.now) ? 1 : g.items.some(o => o.key === 'r0') ? 2 : 3 - Math.max(...g.items.map(o => o.y)) / 1e5;
+  groups.sort((a, b) => pri(a) - pri(b));
   groups.forEach(g => {
     g.items.sort((a, b) => a.y - b.y);
-    const items = g.items.slice(-4), h = items.length * 34, wd = Math.max(...items.map(o => Math.max(o.f.length * 9, o.l.length * 7))) + 6;
+    const items = g.items.slice(g.items.some(o => o.en) ? -10 : -4), h = items.length * 34, wd = Math.max(...items.map(o => Math.max(o.f.length * 9, o.l.length * 7))) + 6;
     const [px, py] = g.p, cands = [[1, -h / 2], [-1, -h / 2], [1, -h - 4], [1, 10], [-1, -h - 4], [-1, 10], [1, -h - 40], [1, 46]];
     let best = null;
     for (const [side, dy] of cands) {
       const x0 = side > 0 ? px + 12 : px - 12 - wd, y0 = py + dy;
       if (x0 < 4 || x0 + wd > W - 54 || y0 < 4 || y0 + h > H - 30) continue;
       const box = { x0, y0, x1: x0 + wd, y1: y0 + h };
-      if (!placed.some(q => box.x0 < q.x1 && box.x1 > q.x0 && box.y0 < q.y1 && box.y1 > q.y0)) { best = box; break; }
+      if (!placed.some(q => box.x0 < q.x1 && box.x1 > q.x0 && box.y0 < q.y1 && box.y1 > q.y0)) { best = box; best.free = 1; break; }
       best = best || box;
     }
+    if (!(best && best.free) && pri(g) > 1.5) return; // no room: keep the dot, drop the label
     if (!best) best = { x0: clamp(px + 12, 4, W - 54 - wd), y0: clamp(py - h / 2, 4, H - 30 - h) };
     best.x1 = best.x0 + wd; best.y1 = best.y0 + h; placed.push(best);
     items.forEach((o, j) => res.push({ o, dx: best.x0 - o.p[0], dy: best.y0 + 14 + j * 34 - o.p[1] }));
@@ -347,7 +359,7 @@ function draw() {
     if (n.par < 0) return;
     const a = N[n.par], p = clamp((T - a.y) / (n.y - a.y));
     if (p <= 0) return;
-    const A = P(a.l), B = P(n.l);
+    const A = Pn(a), B = Pn(n);
     if (Math.hypot(A[0] - B[0], A[1] - B[1]) < 3) return;
     const pts = partial(curve(A, B, n.bend), p);
     if (n.kind === 'cous') out.push(`<path d="${line(pts)}" fill="none" stroke="var(--cous)" stroke-width="${f1(1.3 * k)}" stroke-linecap="round"/>`);
@@ -364,12 +376,12 @@ function draw() {
   N.forEach((n, i) => { if (n.main && T >= n.y && (newest < 0 || n.y > N[newest].y || (n.y === N[newest].y && i < newest && !curR))) newest = i; });
   N.forEach((n, i) => {
     if (T < n.y) return;
-    const p = P(n.l), now = i === newest, a = clamp(age(n.y) / .3), pop = 1 + 2.2 * Math.pow(a - 1, 3) + 1.2 * Math.pow(a - 1, 2);
+    const p = Pn(n), now = i === newest, a = clamp(age(n.y) / .3), pop = 1 + 2.2 * Math.pow(a - 1, 3) + 1.2 * Math.pow(a - 1, 2);
     const r = (n.cous ? 3 : n.key === 'r0' ? 7 : now ? 6 : 4) * k * pop;
     out.push(n.cous ? `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r)}" fill="var(--cous)"/>`
-      : `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r)}" fill="${now ? 'var(--tip)' : n.key === 'r0' ? 'var(--root)' : 'var(--sea)'}" stroke="${now ? 'var(--sea)' : n.kind === 'bor' && N[n.par] ? 'var(--bor)' : 'var(--root)'}" stroke-width="2"/>`);
-    if (curR && W < 600 && !(now || i === 0 || n.l === 'en')) return;
-    lab.push({ key: n.key, p, f: n.roman, hl: n.hl, l: LANG[n.l][0] + (n.say ? ' · ' + n.say : ''), now, c: n.cous, y: n.y, al: clamp(age(n.y) / .45) });
+      : `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r)}" fill="${now || (curR && n.en) ? 'var(--tip)' : n.key === 'r0' ? 'var(--root)' : 'var(--sea)'}" stroke="${now ? 'var(--sea)' : n.kind === 'bor' && N[n.par] ? 'var(--bor)' : 'var(--root)'}" stroke-width="2"/>`);
+    if (curR && W < 600 && !(now || i === 0)) return;
+    lab.push({ key: n.key, en: curR && n.en, p, f: n.roman, hl: n.hl, l: LANG[n.l][0] + (n.say ? ' · ' + n.say : ''), now, c: n.cous, y: n.y, al: clamp(age(n.y) / .45) });
   });
   let moving = false;
   layout(lab).forEach(({ o, dx, dy }) => {
@@ -471,7 +483,7 @@ function setMode(m, quiet) {
   const changed = m !== mode; mode = m;
   $('mw').setAttribute('aria-pressed', m === 'word'); $('mr').setAttribute('aria-pressed', m === 'root');
   $('leg').innerHTML = m === 'word' ? '<span><i></i>passed down</span><span><i class="b"></i>borrowed</span><span><i class="c"></i>cousin words</span>'
-    : '<span><i></i>passed down from the root</span><span><span class="snd">ab</span> the root’s sound, as it survives</span>';
+    : '<span><i></i>passed down from the root</span><span><i class="b"></i>borrowed into English</span><span><span class="snd">ab</span> the root’s sound, as it survives</span>';
   $('q').placeholder = m === 'word' ? 'Search 1,000 words' : 'Search roots: “foot”, “is”, “star”…';
   $('all').innerHTML = (m === 'word' ? WORDS.map(w => w.w) : [...ROOTS.map(r => r.mean), ...ROOTS.flatMap(r => r.en)]).map(w => `<option value="${esc(w)}">`).join('');
   if (!changed) return;
