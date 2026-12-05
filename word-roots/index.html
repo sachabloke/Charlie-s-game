@@ -17,7 +17,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0f1417);--sea:light-dark(#ffffff,#0f1417);--land:light-dark(#efe7d6,#22292d);--edge:light-dark(#d8cbb0,#323b40);
 --ink:light-dark(#1b1a17,#ecebe6);--mute:light-dark(#6d675c,#9aa3a6);--line:light-dark(#e6dfd0,#283035);
---root:light-dark(#6b4526,#e2c49a);--bor:light-dark(#1060d0,#6aaeff);--tip:light-dark(#e2462a,#ff7a5c);--cous:light-dark(#a1947c,#7d8a8f);
+--root:light-dark(#6b4526,#e2c49a);--rootHi:light-dark(#c99a6a,#fff3df);--bor:light-dark(#1060d0,#6aaeff);--tip:light-dark(#e2462a,#ff7a5c);--cous:light-dark(#a1947c,#7d8a8f);
 --panel:light-dark(#fbf8f2,#151b1f);--chip:light-dark(#f3eee3,#1c2327)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -56,7 +56,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 360px;border-top:1px solid
 .legend i.c{border-top:1.5px solid var(--cous)}
 .zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
 .zoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--edge);background:var(--panel);cursor:pointer;font-size:18px}
-.time{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px max(2vw,16px);border-top:1px solid var(--line);background:var(--panel)}
+.time{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:10px max(2vw,16px);border-top:1px solid var(--line);background:var(--panel)}
 .play{width:48px;height:48px;border-radius:50%;border:0;background:var(--tip);color:#fff;cursor:pointer;display:grid;place-items:center}
 .play svg{width:18px;height:18px;fill:currentColor}
 .year{font:600 26px/1 Newsreader,Georgia,serif;min-width:5.4em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -102,6 +102,15 @@ mark.hl{background:none;font-weight:700}
 .enw button:hover{border-color:var(--ink)}
 .rootlink{margin-top:16px;width:100%;min-height:44px;border:0;border-radius:10px;background:var(--root);color:var(--bg);font-weight:600;cursor:pointer;padding:10px 14px;text-align:left}
 .legend .snd{font-weight:700;color:var(--tip)}
+.say,.sayw{border:0;background:none;color:var(--mute);cursor:pointer;padding:0;width:32px;height:32px;display:inline-grid;place-items:center;vertical-align:-6px;margin-left:2px;border-radius:8px}
+.say:hover,.sayw:hover{color:var(--tip);background:var(--chip)}
+.say svg{width:18px;height:18px;fill:currentColor}
+.sayw svg{width:26px;height:26px;fill:currentColor}
+.sayw{width:44px;height:44px;vertical-align:4px}
+.say[hidden],.sayw[hidden]{display:none}
+.vt{height:44px;padding:0 12px;border:1px solid var(--edge);border-radius:22px;background:var(--panel);cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13.5px;white-space:nowrap}
+.vt svg{width:18px;height:18px;fill:currentColor}
+.vt[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(max-width:860px){
  .app{height:auto;display:block}
  main{grid-template-columns:minmax(0,1fr)}
@@ -109,7 +118,7 @@ mark.hl{background:none;font-weight:700}
  aside{border-left:0;border-top:1px solid var(--line);overflow:visible}
  .time{position:sticky;bottom:0;z-index:2}
 }
-@media(max-width:600px){h1{font-size:26px}.word{font-size:36px}.year{font-size:21px;min-width:4.6em}.legend{display:none}.find{flex-basis:100%}}
+@media(max-width:600px){.vt{padding:0 10px;font-size:0;gap:0}.vt svg{width:20px;height:20px}.time{gap:10px}h1{font-size:26px}.word{font-size:36px}.year{font-size:21px;min-width:4.6em}.legend{display:none}.find{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.stops li{transition:none}}
 </style>
 </head>
@@ -139,15 +148,16 @@ mark.hl{background:none;font-weight:700}
     <button class="play" id="play" type="button" aria-label="Play"><svg viewBox="0 0 20 20" id="pico"><path d="M5 3l12 7-12 7z"/></svg></button>
     <div class="track"><input type="range" id="t" min="0" max="1000" value="0" step="1" aria-label="Time"><div class="ticks" id="ticks"></div></div>
     <div class="year" id="yr">—</div>
+    <button class="vt" id="voice" type="button" aria-pressed="false" title="Read each word aloud as it appears"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z"/><path d="M13 6.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Speak</button>
    </div>
   </section>
   <aside id="side" aria-live="polite">
-   <h2 class="word" id="wd">…</h2>
+   <h2 class="word"><span id="wd">…</span><button type="button" class="sayw" id="sayw" hidden aria-label="Hear the English word"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z"/><path d="M13 6.5a5 5 0 0 1 0 7M15.5 4a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></h2>
    <p class="sub" id="sub"></p>
    <p class="note" id="note"></p>
    <ol class="stops" id="stops"></ol>
    <div id="cw"></div>
-   <p class="src">Routes come from <a href="https://en.wiktionary.org/">Wiktionary</a> (via kaikki.org). Places and dates are approximate: a language is drawn where it was mainly spoken, and the oldest, reconstructed languages (marked *) appear as soft areas. Starred words and all 20 roots have been checked by hand.</p>
+   <p class="src">Routes come from <a href="https://en.wiktionary.org/">Wiktionary</a> (via kaikki.org). Places and dates are approximate: a language is drawn where it was mainly spoken, and the oldest, reconstructed languages (marked *) appear as soft areas. Starred words and all 20 roots have been checked by hand. Pronunciations use your device’s own voices, so only living languages can be heard; Latin is read approximately by an Italian voice.</p>
   </aside>
  </main>
 </div>
@@ -159,15 +169,43 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtY = y => y < 0 ? `${-y} BC` : y < 1000 ? `${y} AD` : `${y}`;
 const yearOf = y => { const r = Math.abs(y) >= 1000 ? 50 : 10; return Math.round(y / r) * r; };
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const norm = s => String(s || '').replace(/[*\-()\s]/g, '').toLowerCase();
 const svg = d3.select('#map'), fig = $('fig');
 const gMap = svg.append('g'), gTop = svg.append('g');
-let W = 0, H = 0, proj, path, land, WORDS = [], BY = new Map(), LANG = {}, cur = null, T = 0, playing = false, zt = d3.zoomIdentity;
-let mode = 'word', ROOTS = [], curR = null;
-const norm = s => String(s || '').replace(/[*\-()\s]/g, '').toLowerCase();
+let W = 0, H = 0, proj, path, land, WORDS = [], BY = new Map(), LANG = {}, ROOTS = [];
+let mode = '', cur = null, curR = null, scene = null, T = 0, playing = false, follow = false, zt = d3.zoomIdentity;
 
-const zoom = d3.zoom().scaleExtent([1, 14]).on('zoom', e => { zt = e.transform; gMap.attr('transform', zt); draw(); });
+// ---------- voices: the device's own speech voices, free and offline ----------
+const VOICE = { en:'en-GB', de:'de-DE', nl:'nl-NL', sv:'sv-SE', da:'da-DK', no:'nb-NO', nb:'nb-NO', nn:'nb-NO', is:'is-IS', fr:'fr-FR', 'fr-CA':'fr-CA',
+  it:'it-IT', es:'es-ES', 'es-MX':'es-MX', pt:'pt-PT', 'pt-BR':'pt-BR', ca:'ca-ES', ro:'ro-RO', ru:'ru-RU', uk:'uk-UA', pl:'pl-PL', cs:'cs-CZ', sh:'hr-HR',
+  sl:'sl-SI', bg:'bg-BG', lt:'lt-LT', lv:'lv-LV', el:'el-GR', hi:'hi-IN', ur:'ur-PK', bn:'bn-IN', ta:'ta-IN', te:'te-IN', ml:'ml-IN', kn:'kn-IN', mr:'mr-IN',
+  gu:'gu-IN', pa:'pa-IN', fa:'fa-IR', ar:'ar-SA', he:'he-IL', tr:'tr-TR', ja:'ja-JP', ko:'ko-KR', zh:'zh-CN', cmn:'zh-CN', yue:'zh-HK', ms:'ms-MY', id:'id-ID',
+  tl:'fil-PH', vi:'vi-VN', th:'th-TH', sw:'sw-KE', zu:'zu-ZA', af:'af-ZA', fi:'fi-FI', hu:'hu-HU', cy:'cy-GB', ga:'ga-IE', sq:'sq-AL', hy:'hy-AM', ka:'ka-GE', eu:'eu-ES', mt:'mt-MT' };
+const APPROX = { la:'it-IT', 'la-cla':'it-IT', 'la-lat':'it-IT', 'la-med':'it-IT', 'la-ecc':'it-IT', 'la-new':'it-IT', 'la-ren':'it-IT', 'LL.':'it-IT', 'ML.':'it-IT' };
+const synth = window.speechSynthesis;
+let voices = [], speakOn = false, lastSaid = '';
+function loadVoices() { try { voices = synth ? synth.getVoices() : []; } catch (e) { voices = []; } markSay(); }
+if (synth) { loadVoices(); synth.addEventListener?.('voiceschanged', loadVoices); }
+function voiceFor(l) {
+  const tag = VOICE[l] || APPROX[l]; if (!tag || !voices.length) return null;
+  const lo = tag.toLowerCase(), base = lo.split('-')[0];
+  return voices.find(v => v.lang.toLowerCase().replace('_', '-') === lo) || voices.find(v => v.lang.toLowerCase().startsWith(base)) || null;
+}
+function say(n) {
+  const v = voiceFor(n.l); if (!v) { $('msg').textContent = `This device has no ${LANG[n.l][0]} voice.`; return; }
+  try {
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(String(n.f).replace(/^\*/, '').split(',')[0].trim());
+    u.voice = v; u.lang = v.lang; u.rate = .8; synth.speak(u);
+  } catch (e) { $('msg').textContent = 'Speech is not available here.'; }
+}
+function markSay() { document.querySelectorAll('.say').forEach(b => { const n = scene && scene.nodes[+b.dataset.i]; b.hidden = !(n && voiceFor(n.l)); }); }
+const SPK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z"/><path d="M13 6.5a5 5 0 0 1 0 7M15.5 4a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+// ---------- map ----------
+const zoom = d3.zoom().scaleExtent([1, 14]).on('zoom', e => { zt = e.transform; gMap.attr('transform', zt); if (e.sourceEvent) follow = false; draw(); });
 svg.call(zoom).on('dblclick.zoom', null);
-
 function size() {
   W = fig.clientWidth; H = fig.clientHeight;
   proj = d3.geoNaturalEarth1().rotate([-12, 0]).fitExtent([[8, 8], [W - 8, H - 8]], { type: 'Sphere' });
@@ -177,204 +215,227 @@ function size() {
   if (land) gMap.append('path').attr('class', 'land').attr('d', path(land));
   zoom.extent([[0, 0], [W, H]]).translateExtent([[-W * .2, -H * .2], [W * 1.2, H * 1.2]]);
 }
-const P = code => { const l = LANG[code]; const p = proj([l[2], l[1]]); return zt.apply(p); };
-const R = code => { const l = LANG[code]; if (!l[3]) return 0; const a = proj([l[2], l[1]]), b = proj([l[2], l[1] + l[3] / 111]); return Math.abs(a[1] - b[1]) * zt.k; };
+const Pw = code => proj([LANG[code][2], LANG[code][1]]);
+const P = code => zt.apply(Pw(code));
+const Rw = code => { const l = LANG[code]; if (!l[3]) return 0; const a = Pw(code), b = proj([l[2], l[1] + l[3] / 111]); return Math.abs(a[1] - b[1]); };
 
-// curve from a (older) to b (newer); sampled so it can grow part-way
 function curve(a, b, bend) {
-  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
-  const c = [(a[0] + b[0]) / 2 - dy / d * d * bend, (a[1] + b[1]) / 2 + dx / d * d * bend];
-  const pts = [];
-  for (let i = 0; i <= 32; i++) { const t = i / 32, u = 1 - t; pts.push([u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]); }
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const c = [(a[0] + b[0]) / 2 - dy * bend, (a[1] + b[1]) / 2 + dx * bend], pts = [];
+  for (let i = 0; i <= 48; i++) { const t = i / 48, u = 1 - t; pts.push([u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]); }
   return pts;
 }
+function partial(pts, p) {
+  if (p >= 1) return pts;
+  const x = p * (pts.length - 1), i = Math.floor(x), f = x - i, a = pts[i], b = pts[Math.min(i + 1, pts.length - 1)];
+  return pts.slice(0, i + 1).concat([[a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]]);
+}
+const f1 = v => v.toFixed(1);
 function taper(pts, w0, w1) {
-  const L = [], Rr = [];
+  const L = [], Rr = [], n = pts.length - 1;
   pts.forEach((p, i) => {
-    const q = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 1, 0)];
-    const dx = q[0] - o[0], dy = q[1] - o[1], d = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * i / (pts.length - 1)) / 2;
+    const q = pts[Math.min(i + 1, n)], o = pts[Math.max(i - 1, 0)];
+    const dx = q[0] - o[0], dy = q[1] - o[1], d = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * i / (n || 1)) / 2;
     L.push([p[0] - dy / d * w, p[1] + dx / d * w]); Rr.push([p[0] + dy / d * w, p[1] - dx / d * w]);
   });
-  return 'M' + L.map(p => p.map(v => v.toFixed(1)).join(',')).join('L') + 'L' + Rr.reverse().map(p => p.map(v => v.toFixed(1)).join(',')).join('L') + 'Z';
+  return 'M' + L.map(p => f1(p[0]) + ',' + f1(p[1])).join('L') + 'L' + Rr.reverse().map(p => f1(p[0]) + ',' + f1(p[1])).join('L') + 'Z';
 }
-const line = pts => 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join('L');
+const line = pts => 'M' + pts.map(p => f1(p[0]) + ',' + f1(p[1])).join('L');
 
-// time axis: every date in the journey gets an equal share of the slider
+// ---------- time: each stop gets an equal share; motion eases into every stop ----------
 let stopsT = [];
-const s2y = s => { const n = stopsT.length - 1; if (n < 1) return stopsT[0] || 0; const x = s * n, i = Math.min(Math.floor(x), n - 1); return stopsT[i] + (stopsT[i + 1] - stopsT[i]) * (x - i); };
-const y2s = y => { const n = stopsT.length - 1; if (n < 1) return 0; for (let i = 0; i < n; i++) if (y <= stopsT[i + 1]) return (i + (y - stopsT[i]) / ((stopsT[i + 1] - stopsT[i]) || 1)) / n; return 1; };
+const ease = x => x * .35 + .65 * (.5 - .5 * Math.cos(Math.PI * x));
+function s2y(s) { const n = stopsT.length - 1; if (n < 1) return stopsT[0] || 0; const x = clamp(s) * n, i = Math.min(Math.floor(x), n - 1); return stopsT[i] + (stopsT[i + 1] - stopsT[i]) * ease(x - i); }
+function y2s(y) {
+  const n = stopsT.length - 1; if (n < 1) return 0;
+  if (y <= stopsT[0]) return 0;
+  for (let i = 0; i < n; i++) if (y <= stopsT[i + 1]) {
+    const f = (y - stopsT[i]) / ((stopsT[i + 1] - stopsT[i]) || 1); let lo = 0, hi = 1;
+    for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; ease(m) < f ? lo = m : hi = m; }
+    return (i + (lo + hi) / 2) / n;
+  }
+  return 1;
+}
+const age = y => (y2s(T) - y2s(y)) * Math.max(1, stopsT.length - 1); // in "stops" since reached
 
+// ---------- one scene shape for both modes ----------
+function sceneWord(r) {
+  const last = r.n.length - 1, nodes = r.n.map((n, i) => ({ key: 'n' + i, l: n[0], f: n[1] || n[2] || '—', t: n[2], y: n[3], par: i < last ? i + 1 : -1,
+    kind: i < last && r.n[i + 1][4] === 'bor' ? 'bor' : 'inh', w0: 2 + 6 * (i + 1) / last, w1: 2 + 6 * i / last, bend: .16, main: 1 }));
+  r.c.forEach(([l, f, at], j) => {
+    if (!LANG[l] || !nodes[at]) return;
+    const y0 = nodes[at].y, y = Math.max(Math.min(LANG[l][4] ?? 1800, nodes[0].y), y0 + 100);
+    nodes.push({ key: 'c' + j, l, f, t: '', y, par: at, kind: 'cous', bend: -.18, cous: 1 });
+  });
+  return { nodes, order: r.n.map((n, i) => i).reverse() };
+}
+function sceneRoot(r) {
+  const WID = [9, 5.5, 3.2, 2.2, 1.8];
+  const nodes = [{ key: 'r0', l: 'ine-pro', f: r.root, t: '', par: -1, hl: '', y: LANG['ine-pro'][4], d: 0, main: 1 }];
+  r.n.forEach(([l, f, t, par, hl], j) => {
+    const pi = nodes.findIndex(n => n.l === par), pn = nodes[pi];
+    nodes.push({ key: 'r' + (j + 1), l, f, t, hl, par: pi, d: pn.d + 1, y: Math.max(LANG[l][4], pn.y + 150), bend: j % 2 ? .12 : -.12, kind: 'inh',
+      w0: WID[Math.min(pn.d, 4)], w1: WID[Math.min(pn.d + 1, 4)], main: 1 });
+  });
+  return { nodes, order: nodes.map((n, i) => i).sort((a, b) => nodes[a].y - nodes[b].y) };
+}
+
+// ---------- labels: placed to avoid each other, then glide to their places ----------
+const LBL = new Map(); let settle = 0;
 function hlText(t, hl) {
   if (!hl) return esc(t);
   let i = t.indexOf(hl); if (i < 0) i = t.toLowerCase().indexOf(hl.toLowerCase());
-  if (i < 0) return esc(t);
-  return esc(t.slice(0, i)) + '<tspan class="hl">' + esc(t.slice(i, i + hl.length)) + '</tspan>' + esc(t.slice(i + hl.length));
+  return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<tspan class="hl">' + esc(t.slice(i, i + hl.length)) + '</tspan>' + esc(t.slice(i + hl.length));
 }
-// labels: stops at nearly the same spot are stacked, newest last
-function placeLabels(lab, out) {
+function layout(lab) {
   const groups = [];
   lab.forEach(o => { const g = groups.find(g => Math.hypot(g.p[0] - o.p[0], g.p[1] - o.p[1]) < 34); g ? g.items.push(o) : groups.push({ p: o.p, items: [o] }); });
-  const placed = [];
+  const placed = [], res = [];
   groups.forEach(g => {
-    g.items.sort((a, b) => (b.i ?? -1) - (a.i ?? -1));
+    g.items.sort((a, b) => a.y - b.y);
     const items = g.items.slice(-4), h = items.length * 34, wd = Math.max(...items.map(o => Math.max(o.f.length * 9, o.l.length * 7))) + 6;
     const [px, py] = g.p, cands = [[1, -h / 2], [-1, -h / 2], [1, -h - 4], [1, 10], [-1, -h - 4], [-1, 10], [1, -h - 40], [1, 46]];
     let best = null;
     for (const [side, dy] of cands) {
       const x0 = side > 0 ? px + 12 : px - 12 - wd, y0 = py + dy;
       if (x0 < 4 || x0 + wd > W - 54 || y0 < 4 || y0 + h > H - 30) continue;
-      const box = { x0, x1: x0 + wd, y0, y1: y0 + h, side };
+      const box = { x0, y0, x1: x0 + wd, y1: y0 + h };
       if (!placed.some(q => box.x0 < q.x1 && box.x1 > q.x0 && box.y0 < q.y1 && box.y1 > q.y0)) { best = box; break; }
       best = best || box;
     }
-    if (!best) best = { x0: Math.max(4, Math.min(W - 54 - wd, px + 12)), y0: Math.max(4, Math.min(H - 30 - h, py - h / 2)), side: 1 };
-    best.x1 = best.x0 + wd; best.y1 = best.y0 + h;
-    placed.push(best);
-    const x = best.side > 0 ? best.x0 : best.x1, anchor = best.side > 0 ? 'start' : 'end', y = best.y0 + 14;
-    out.push(`<g class="lbl">` + items.map((o, j) => `<text x="${x}" y="${y + j * 34}" text-anchor="${anchor}" class="${o.c ? 'c' : 'f'}${o.now ? ' now' : ''}">${hlText(o.f, o.hl)}</text><text x="${x}" y="${y + j * 34 + 15}" text-anchor="${anchor}">${esc(o.l)}</text>`).join('') + `</g>`);
+    if (!best) best = { x0: clamp(px + 12, 4, W - 54 - wd), y0: clamp(py - h / 2, 4, H - 30 - h) };
+    best.x1 = best.x0 + wd; best.y1 = best.y0 + h; placed.push(best);
+    items.forEach((o, j) => res.push({ o, dx: best.x0 - o.p[0], dy: best.y0 + 14 + j * 34 - o.p[1] }));
   });
+  return res;
 }
 
-// root mode: one ancient root spreading into every language that kept it
-function drawRoot() {
-  const k = Math.min(1.6, .8 + zt.k * .2), N = curR.nodes, out = [], lab = [], WID = [9, 5.5, 3.2, 2.2, 1.8];
-  N.forEach(n => { const r = R(n.l); if (r && T >= n.y) { const p = P(n.l); out.push(`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r.toFixed(1)}" fill="url(#soft)"/>`); } });
+// ---------- drawing ----------
+function draw() {
+  if (!scene || !proj) return;
+  const k = Math.min(1.6, .8 + zt.k * .2), N = scene.nodes, out = [], lab = [], glow = [];
+  N.forEach(n => { const r = Rw(n.l) * zt.k; if (r && T >= n.y) { const p = P(n.l); out.push(`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r * (.6 + .4 * clamp(age(n.y) / .6)))}" fill="url(#soft)" opacity="${f1(clamp(age(n.y) / .6))}"/>`); } });
   N.forEach(n => {
     if (n.par < 0) return;
-    const a = N[n.par], p = Math.max(0, Math.min(1, (T - a.y) / (n.y - a.y)));
+    const a = N[n.par], p = clamp((T - a.y) / (n.y - a.y));
     if (p <= 0) return;
     const A = P(a.l), B = P(n.l);
     if (Math.hypot(A[0] - B[0], A[1] - B[1]) < 3) return;
-    const pts = curve(A, B, n.bend).slice(0, Math.max(2, Math.round(33 * p)));
-    const w0 = WID[Math.min(n.d - 1, 4)] * k, w1 = WID[Math.min(n.d, 4)] * k;
-    out.push(`<path d="${taper(pts, w0, w0 + (w1 - w0) * p)}" fill="var(--root)" opacity=".9"/>`);
-    if (p < 1) { const e = pts[pts.length - 1]; out.push(`<circle cx="${e[0]}" cy="${e[1]}" r="${3.5 * k}" fill="var(--tip)"/>`); }
+    const pts = partial(curve(A, B, n.bend), p);
+    if (n.kind === 'cous') out.push(`<path d="${line(pts)}" fill="none" stroke="var(--cous)" stroke-width="${f1(1.3 * k)}" stroke-linecap="round"/>`);
+    else if (n.kind === 'bor') out.push(`<path d="${line(pts)}" fill="none" stroke="var(--bor)" stroke-width="${f1(2.4 * k)}" stroke-dasharray="${f1(7 * k)} ${f1(5 * k)}" stroke-linecap="round"/>`);
+    else {
+      const w0 = n.w0 * k, w1 = w0 + (n.w1 * k - w0) * p;
+      out.push(`<path d="${taper(pts, w0, w1)}" fill="var(--root)"/>`);
+      if (w0 > 3) out.push(`<path d="${line(pts)}" fill="none" stroke="var(--rootHi)" stroke-width="${f1(Math.max(.8, w1 * .22))}" stroke-linecap="round" opacity=".55"/>`);
+    }
+    if (p < 1) { const e = pts[pts.length - 1]; glow.push(`<circle cx="${f1(e[0])}" cy="${f1(e[1])}" r="${f1(16 * k)}" fill="url(#glow)"/><circle cx="${f1(e[0])}" cy="${f1(e[1])}" r="${f1(3.5 * k)}" fill="var(--tip)"/>`); }
   });
-  let newest = 0;
-  N.forEach((n, i) => { if (T >= n.y && n.y >= N[newest].y) newest = i; });
+  out.push(...glow);
+  let newest = -1;
+  N.forEach((n, i) => { if (n.main && T >= n.y && (newest < 0 || n.y > N[newest].y || (n.y === N[newest].y && i < newest && !curR))) newest = i; });
   N.forEach((n, i) => {
     if (T < n.y) return;
-    const p = P(n.l), now = i === newest;
-    out.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${(i === 0 ? 7 : now ? 5.5 : 3.5) * k}" fill="${now ? 'var(--tip)' : i === 0 ? 'var(--root)' : 'var(--sea)'}" stroke="${now ? 'var(--sea)' : 'var(--root)'}" stroke-width="2"/>`);
-    if (W >= 600 || now || i === 0 || n.l === 'en') lab.push({ p, f: n.t || n.f, hl: n.hl, l: LANG[n.l][0], now, i: n.y });
+    const p = P(n.l), now = i === newest, a = clamp(age(n.y) / .3), pop = 1 + 2.2 * Math.pow(a - 1, 3) + 1.2 * Math.pow(a - 1, 2);
+    const r = (n.cous ? 3 : n.key === 'r0' ? 7 : now ? 6 : 4) * k * pop;
+    out.push(n.cous ? `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r)}" fill="var(--cous)"/>`
+      : `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r)}" fill="${now ? 'var(--tip)' : n.key === 'r0' ? 'var(--root)' : 'var(--sea)'}" stroke="${now ? 'var(--sea)' : n.kind === 'bor' && N[n.par] ? 'var(--bor)' : 'var(--root)'}" stroke-width="2"/>`);
+    if (curR && W < 600 && !(now || i === 0 || n.l === 'en')) return;
+    lab.push({ key: n.key, p, f: n.t && curR ? n.t : n.f, hl: n.hl, l: LANG[n.l][0], now, c: n.cous, y: n.y, al: clamp(age(n.y) / .45) });
   });
-  placeLabels(lab, out);
+  let moving = false;
+  layout(lab).forEach(({ o, dx, dy }) => {
+    let s = LBL.get(o.key);
+    if (!s) { s = { dx, dy }; LBL.set(o.key, s); }
+    s.dx += (dx - s.dx) * .2; s.dy += (dy - s.dy) * .2;
+    if (Math.abs(dx - s.dx) + Math.abs(dy - s.dy) > .6) moving = true;
+    const x = f1(o.p[0] + s.dx), y = o.p[1] + s.dy;
+    out.push(`<g class="lbl" opacity="${o.al.toFixed(2)}"><text x="${x}" y="${f1(y)}" class="${o.c ? 'c' : 'f'}${o.now ? ' now' : ''}">${hlText(o.f, o.hl)}</text><text x="${x}" y="${f1(y + 15)}">${esc(o.l)}</text></g>`);
+  });
   gTop.html(out.join(''));
+  if (moving && !playing && !settle) settle = requestAnimationFrame(() => { settle = 0; draw(); });
   $('stops').querySelectorAll('li').forEach(li => { const i = +li.dataset.i; li.classList.toggle('on', T >= N[i].y); li.classList.toggle('cur', i === newest); });
   $('yr').textContent = fmtY(yearOf(T));
+  if (speakOn && playing && newest >= 0 && N[newest].key !== lastSaid) { lastSaid = N[newest].key; if (voiceFor(N[newest].l)) say(N[newest]); }
 }
 
-function draw() {
-  if (mode === 'root') { if (curR && proj) drawRoot(); return; }
-  if (!cur || !proj) return;
-  const k = Math.min(1.6, .8 + zt.k * .2), N = cur.n, last = N.length - 1, out = [], lab = [];
-  // soft areas for reconstructed or widespread languages
-  N.forEach((n, i) => { const r = R(n[0]); if (r && T >= n[3]) { const p = P(n[0]); out.push(`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r.toFixed(1)}" fill="url(#soft${n[4] === 'bor' && i ? 'b' : ''})"/>`); } });
-  // cousins: thin branches to sister languages
-  cur.c.forEach(([l, f, at]) => {
-    const from = N[at]; if (!from || !LANG[l]) return;
-    const y0 = from[3], y1 = Math.max(cur.cy[l], y0 + 1), p = Math.max(0, Math.min(1, (T - y0) / (y1 - y0)));
-    if (p <= 0) return;
-    const pts = curve(P(from[0]), P(l), -.18).slice(0, Math.max(2, Math.round(33 * p)));
-    out.push(`<path d="${line(pts)}" fill="none" stroke="var(--cous)" stroke-width="${(1.3 * k).toFixed(2)}" stroke-linecap="round"/>`);
-    if (p >= 1) { const q = P(l); out.push(`<circle cx="${q[0]}" cy="${q[1]}" r="${3 * k}" fill="var(--cous)"/>`); lab.push({ p: q, c: 1, f, l: LANG[l][0] }); }
-  });
-  // the main root, oldest to newest
-  for (let i = last; i > 0; i--) {
-    const a = N[i], b = N[i - 1], p = Math.max(0, Math.min(1, (T - a[3]) / (b[3] - a[3])));
-    if (p <= 0) continue;
-    const A = P(a[0]), B = P(b[0]);
-    if (Math.hypot(A[0] - B[0], A[1] - B[1]) < 3) continue;
-    const pts = curve(A, B, .16).slice(0, Math.max(2, Math.round(33 * p)));
-    const w0 = (2 + 6 * i / last) * k, w1 = (2 + 6 * (i - 1) / last) * k;
-    if (a[4] === 'bor') out.push(`<path d="${line(pts)}" fill="none" stroke="var(--bor)" stroke-width="${(2.2 * k).toFixed(2)}" stroke-dasharray="${7 * k} ${5 * k}" stroke-linecap="round"/>`);
-    else out.push(`<path d="${taper(pts, w0, w0 + (w1 - w0) * p)}" fill="var(--root)"/>`);
-    if (p < 1) { const e = pts[pts.length - 1]; out.push(`<circle cx="${e[0]}" cy="${e[1]}" r="${4 * k}" fill="var(--tip)"/>`); }
-  }
-  // stops that have been reached
-  let newest = -1;
-  N.forEach((n, i) => { if (T >= n[3] && (newest < 0 || i < newest)) newest = i; });
-  N.forEach((n, i) => {
-    if (T < n[3]) return;
-    const p = P(n[0]), now = i === newest;
-    out.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${(now ? 6 : 4) * k}" fill="${now ? 'var(--tip)' : 'var(--sea)'}" stroke="${now ? 'var(--sea)' : (n[4] === 'bor' ? 'var(--bor)' : 'var(--root)')}" stroke-width="2"/>`);
-    lab.push({ p, f: n[1] || n[2] || '—', l: LANG[n[0]][0], now, i });
-  });
-  placeLabels(lab, out);
-  gTop.html(out.join(''));
-  // side list follows the clock
-  $('stops').querySelectorAll('li').forEach(li => { const i = +li.dataset.i; li.classList.toggle('on', T >= N[i][3]); li.classList.toggle('cur', i === newest); });
-  $('yr').textContent = fmtY(yearOf(T));
-}
-
-function fit(animate) {
-  const codes = mode === 'root' ? (curR ? curR.nodes.map(n => n.l) : []) : (cur ? [...cur.n.map(n => n[0]), ...cur.c.map(c => c[0])] : []);
-  if (!codes.length) return;
-  const pts = codes.filter(l => LANG[l]).map(l => { const p = proj([LANG[l][2], LANG[l][1]]); const r = LANG[l][3] ? Math.abs(p[1] - proj([LANG[l][2], LANG[l][1] + LANG[l][3] / 111])[1]) : 0; return [p, r]; });
+// ---------- camera ----------
+function view(codes, maxK) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  pts.forEach(([p, r]) => { x0 = Math.min(x0, p[0] - r); y0 = Math.min(y0, p[1] - r); x1 = Math.max(x1, p[0] + r); y1 = Math.max(y1, p[1] + r); });
+  codes.forEach(l => { const p = Pw(l), r = Rw(l) * .7; x0 = Math.min(x0, p[0] - r); y0 = Math.min(y0, p[1] - r); x1 = Math.max(x1, p[0] + r); y1 = Math.max(y1, p[1] + r); });
   const padX = W < 600 ? 24 : Math.min(220, W * .28), padY = W < 600 ? 36 : 90;
-  const k = Math.max(1, Math.min(8, (W - padX * 1.6) / Math.max(1, x1 - x0), (H - padY * 2) / Math.max(1, y1 - y0)));
-  const t = d3.zoomIdentity.translate(W / 2 - k * (x0 + x1) / 2 + padX * .25, H / 2 - k * (y0 + y1) / 2).scale(k);
+  const k = clamp(Math.min((W - padX * 1.6) / Math.max(1, x1 - x0), (H - padY * 2) / Math.max(1, y1 - y0)), 1, maxK);
+  return { cx: (x0 + x1) / 2 - (W < 600 ? 0 : padX * .25 / k), cy: (y0 + y1) / 2, k };
+}
+const toT = v => d3.zoomIdentity.translate(W / 2 - v.k * v.cx, H / 2 - v.k * v.cy).scale(v.k);
+function fit(animate) {
+  if (!scene) return;
+  const t = toT(view(scene.nodes.map(n => n.l), 8));
   (animate ? svg.transition().duration(900).ease(d3.easeCubicInOut) : svg).call(zoom.transform, t);
+}
+function reached() { const N = scene.nodes; return N.filter(n => T >= n.y || (n.par >= 0 && T > N[n.par].y)).map(n => n.l); }
+function chase(dt) {
+  const tg = view(reached(), 4.5), c = zt.invert([W / 2, H / 2]), f = 1 - Math.exp(-dt * 1.8);
+  const k = Math.exp(Math.log(zt.k) + (Math.log(tg.k) - Math.log(zt.k)) * f);
+  svg.call(zoom.transform, toT({ cx: c[0] + (tg.cx - c[0]) * f, cy: c[1] + (tg.cy - c[1]) * f, k }));
+}
+
+// ---------- side panel ----------
+function hiHTML(t, hl) { if (!hl) return esc(t); const k = t.toLowerCase().indexOf(hl.toLowerCase()); return k < 0 ? esc(t) : esc(t.slice(0, k)) + `<mark class="hl">${esc(t.slice(k, k + hl.length))}</mark>` + esc(t.slice(k + hl.length)); }
+function stopsHTML() {
+  const N = scene.nodes;
+  return scene.order.map(i => {
+    const n = N[i], pn = N[n.par];
+    const ln = curR ? `${esc(LANG[n.l][0])}${pn ? ` · from ${esc(LANG[pn.l][0])}` : ' · the root'}`
+      : `${esc(LANG[n.l][0])}${N[i - 1] && N[i - 1].kind === 'bor' ? ' · <b>borrowed from here</b>' : ''}`;
+    const sayb = `<button type="button" class="say" data-i="${i}" hidden aria-label="Hear ${esc(LANG[n.l][0])} ${esc(n.f)}${APPROX[n.l] ? ' (approximate)' : ''}" title="${APPROX[n.l] ? 'Approximate: read by an Italian voice' : 'Hear it'}">${SPK}</button>`;
+    return `<li data-i="${i}"><span class="yr">${fmtY(yearOf(n.y))}</span><span class="dot${!curR && cur.n[i] && cur.n[i][4] === 'bor' ? ' b' : ''}"></span><span class="st"><span class="fm">${hiHTML(n.f, !n.t || !curR ? n.hl : '')}${n.t ? `<em>${hiHTML(n.t, curR ? n.hl : '')}</em>` : ''}</span>${sayb}<br><span class="ln">${ln}</span></span></li>`;
+  }).join('');
+}
+function start() {
+  stopsT = [...new Set(scene.nodes.map(n => n.y))].sort((a, b) => a - b);
+  LBL.clear(); lastSaid = '';
+  $('stops').innerHTML = stopsHTML(); markSay();
+  $('ticks').innerHTML = stopsT.map(y => `<span style="left:${(y2s(y) * 100).toFixed(2)}%"></span>`).join('');
+  T = stopsT[0]; $('t').value = 0;
+  svg.interrupt().transition().duration(900).ease(d3.easeCubicInOut).call(zoom.transform, toT(view(reached(), 4.5)));
+  draw();
+  setTimeout(() => play(true), 950);
 }
 
 function rootFor(w) { const lw = w.toLowerCase(); return ROOTS.find(r => r.en.some(e => e.toLowerCase() === lw)); }
-function show(w, fromHash) {
+function show(w) {
   const r = BY.get(w);
   if (!r) {
     const rt = rootFor(w);
     if (rt) { showRoot(rt.id); $('msg').textContent = `“${w}” isn't in the 1,000 words yet, but here is the root it grew from.`; return; }
     $('msg').textContent = `“${w}” isn't in the first 1,000 words yet.`; return;
   }
-  setMode('word', true);
-  $('msg').textContent = ''; stop();
-  cur = r; cur.cy = {};
-  cur.c.forEach(([l, , at]) => { const y0 = cur.n[at] ? cur.n[at][3] : 0; cur.cy[l] = Math.max(Math.min(LANG[l][4] ?? 1800, cur.n[0][3]), y0 + 100); });
-  const ys = [...new Set([...r.n.map(n => n[3]), ...Object.values(cur.cy)])].sort((a, b) => a - b);
-  stopsT = ys;
-  $('wd').textContent = r.w;
+  setMode('word', true); stop(); $('msg').textContent = '';
+  cur = r; curR = null; scene = sceneWord(r);
+  $('wd').textContent = r.w; $('sayw').hidden = !voiceFor('en');
   const old = r.n[r.n.length - 1];
   $('sub').textContent = `${r.s ? '★ Checked by hand · ' : ''}${r.n.length - 1} steps back to ${LANG[old[0]][0]}, about ${fmtY(yearOf(old[3]))}`;
-  $('note').textContent = r.note || '';
-  $('note').hidden = !r.note;
-  $('stops').innerHTML = r.n.map((n, i) => `<li data-i="${i}"><span class="yr">${fmtY(yearOf(n[3]))}</span><span class="dot${n[4] === 'bor' ? ' b' : ''}"></span><span><span class="fm">${esc(n[1] || '—')}${n[2] ? `<em>${esc(n[2])}</em>` : ''}</span><br><span class="ln">${esc(LANG[n[0]][0])}${n[4] === 'bor' ? ' · <b>borrowed from here</b>' : ''}</span></span></li>`).reverse().join('');
+  $('note').textContent = r.note || ''; $('note').hidden = !r.note;
   const pie = r.n.find(n => n[0] === 'ine-pro'), rt = rootFor(r.w) || (pie && ROOTS.find(x => x.m.some(m => norm(pie[1]).startsWith(norm(m)) || norm(m).startsWith(norm(pie[1])))));
   $('cw').innerHTML = (r.c.length ? `<h3>Cousins that grew from the same root</h3><div class="cous">${r.c.map(([l, f]) => `<span><b>${esc(f)}</b>${esc(LANG[l] ? LANG[l][0] : l)}</span>`).join('')}</div>` : '')
     + (rt ? `<button type="button" class="rootlink" data-root="${esc(rt.id)}">See everything ${esc(rt.root)} (“${esc(rt.mean)}”) grew into, across the world →</button>` : '');
-  $('ticks').innerHTML = r.n.map(n => `<span style="left:${(y2s(n[3]) * 100).toFixed(2)}%"></span>`).join('');
   document.querySelectorAll('.stars button').forEach(b => b.setAttribute('aria-pressed', b.textContent === r.w));
   if (location.hash !== '#' + r.w) history.replaceState(null, '', '#' + r.w);
-  T = stopsT[0]; $('t').value = 0;
-  fit(true); draw();
-  setTimeout(play, 700);
+  start();
 }
-
 function showRoot(id) {
   const r = ROOTS.find(x => x.id === id); if (!r) return;
   setMode('root', true); stop(); $('msg').textContent = '';
-  const nodes = [{ l: 'ine-pro', f: r.root, t: '', par: -1, hl: '', y: LANG['ine-pro'][4], d: 0 }];
-  r.n.forEach(([l, f, t, par, hl], j) => {
-    const pi = nodes.findIndex(n => n.l === par), pn = nodes[pi];
-    nodes.push({ l, f, t, hl, par: pi, d: pn.d + 1, y: Math.max(LANG[l][4], pn.y + 150), bend: (j % 2 ? .12 : -.12) });
-  });
-  curR = { r, nodes };
-  stopsT = [...new Set(nodes.map(n => n.y))].sort((a, b) => a - b);
-  $('wd').textContent = r.root;
-  const langs = nodes.filter(n => !n.f.startsWith('*')).length;
-  $('sub').textContent = `“${r.mean}” · ★ checked by hand · ${langs} languages shown, from about ${fmtY(LANG['ine-pro'][4])}`;
+  curR = { r }; cur = null; scene = sceneRoot(r);
+  $('wd').textContent = r.root; $('sayw').hidden = true;
+  const langs = scene.nodes.filter(n => !n.f.startsWith('*')).length;
+  $('sub').textContent = `“${r.mean}” · ★ checked by hand · ${langs} languages, from about ${fmtY(LANG['ine-pro'][4])}`;
   $('note').textContent = r.note; $('note').hidden = false;
-  const order = nodes.map((n, i) => i).sort((a, b) => nodes[a].y - nodes[b].y);
-  $('stops').innerHTML = order.map(i => { const n = nodes[i], pn = nodes[n.par];
-    const hi = (t, on) => { if (!on || !n.hl) return esc(t); const k = t.toLowerCase().indexOf(n.hl.toLowerCase()); return k < 0 ? esc(t) : esc(t.slice(0, k)) + `<mark class="hl">${esc(t.slice(k, k + n.hl.length))}</mark>` + esc(t.slice(k + n.hl.length)); };
-    return `<li data-i="${i}"><span class="yr">${fmtY(yearOf(n.y))}</span><span class="dot"></span><span><span class="fm">${hi(n.f, !n.t)}${n.t ? `<em>${hi(n.t, true)}</em>` : ''}</span><br><span class="ln">${esc(LANG[n.l][0])}${pn ? ` · from ${esc(LANG[pn.l][0])}` : ' · the root'}</span></span></li>`; }).join('');
   $('cw').innerHTML = `<h3>English words from this root</h3><div class="enw">${r.en.map(w => BY.has(w) ? `<button type="button" data-w="${esc(w)}">${esc(w)}</button>` : `<span>${esc(w)}</span>`).join('')}</div>`;
-  $('ticks').innerHTML = stopsT.map(y => `<span style="left:${(y2s(y) * 100).toFixed(2)}%"></span>`).join('');
   document.querySelectorAll('.stars button').forEach(b => b.setAttribute('aria-pressed', b.dataset.root === id));
   if (location.hash !== '#root-' + id) history.replaceState(null, '', '#root-' + id);
-  T = stopsT[0]; $('t').value = 0;
-  fit(true); draw();
-  setTimeout(play, 700);
+  start();
 }
 function setMode(m, quiet) {
   const changed = m !== mode; mode = m;
@@ -391,25 +452,42 @@ function setMode(m, quiet) {
   if (!quiet) { if (m === 'root') showRoot((curR && curR.r.id) || 'es'); else show((cur && cur.w) || 'tea'); }
 }
 
-// playback
+// ---------- playback ----------
 let last = 0;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function frame(ts) {
   if (!playing) return;
-  const dt = last ? (ts - last) / 1000 : 0; last = ts;
+  const dt = last ? Math.min(.1, (ts - last) / 1000) : 0; last = ts;
   const n = Math.max(1, stopsT.length - 1);
-  let s = y2s(T) + dt / (1.7 * n);
-  if (s >= 1) { s = 1; T = s2y(1); $('t').value = 1000; draw(); stop(); return; }
-  T = s2y(s); $('t').value = Math.round(s * 1000); draw();
+  let s = y2s(T) + dt / (1.9 * n);
+  if (s >= 1) { T = s2y(1); $('t').value = 1000; stop(); draw(); if (follow) fit(true); return; }
+  T = s2y(s); $('t').value = Math.round(s * 1000);
+  if (follow && !reduce) chase(dt); else draw();
   requestAnimationFrame(frame);
 }
-function play() { if (playing) return; if (y2s(T) >= .999) T = stopsT[0]; playing = true; last = 0; $('pico').innerHTML = '<path d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z"/>'; $('play').setAttribute('aria-label', 'Pause'); requestAnimationFrame(frame); }
+function play(auto) {
+  if (playing || !scene) return;
+  if (y2s(T) >= .999) { T = stopsT[0]; LBL.clear(); }
+  playing = true; follow = true; last = 0; lastSaid = '';
+  $('pico').innerHTML = '<path d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z"/>'; $('play').setAttribute('aria-label', 'Pause');
+  requestAnimationFrame(frame);
+}
 function stop() { playing = false; $('pico').innerHTML = '<path d="M5 3l12 7-12 7z"/>'; $('play').setAttribute('aria-label', 'Play'); }
 $('play').onclick = () => playing ? stop() : play();
 $('t').oninput = e => { stop(); T = s2y(e.target.value / 1000); draw(); };
-$('stops').onclick = e => { const li = e.target.closest('li'); if (!li) return; stop(); T = mode === 'root' ? curR.nodes[+li.dataset.i].y : cur.n[+li.dataset.i][3]; $('t').value = Math.round(y2s(T) * 1000); draw(); };
-$('zin').onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1.6);
-$('zout').onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.6);
-$('zfit').onclick = () => fit(true);
+$('stops').onclick = e => {
+  const sb = e.target.closest('.say'); if (sb) { say(scene.nodes[+sb.dataset.i]); return; }
+  const li = e.target.closest('li'); if (!li) return;
+  stop(); T = scene.nodes[+li.dataset.i].y; $('t').value = Math.round(y2s(T) * 1000); draw();
+};
+$('sayw').onclick = () => cur && say({ l: 'en', f: cur.w });
+$('voice').onclick = () => {
+  speakOn = !speakOn; $('voice').setAttribute('aria-pressed', speakOn);
+  if (speakOn && !voices.length) $('msg').textContent = 'This device has no speech voices, so words cannot be read aloud.';
+};
+$('zin').onclick = () => { follow = false; svg.transition().duration(300).call(zoom.scaleBy, 1.6); };
+$('zout').onclick = () => { follow = false; svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.6); };
+$('zfit').onclick = () => { follow = false; fit(true); };
 const findRoot = w => ROOTS.find(r => r.id === w || r.mean.toLowerCase() === w || norm(r.root) === norm(w)) || rootFor(w);
 $('find').onsubmit = e => {
   e.preventDefault(); const w = $('q').value.trim().toLowerCase(); if (!w) return;
@@ -421,26 +499,25 @@ $('rand').onclick = () => mode === 'root' ? showRoot(ROOTS[Math.floor(Math.rando
 $('stars').onclick = e => { const b = e.target.closest('button'); if (!b) return; b.dataset.root ? showRoot(b.dataset.root) : show(b.textContent); };
 $('mw').onclick = () => setMode('word');
 $('mr').onclick = () => setMode('root');
-$('side').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.root) showRoot(b.dataset.root); else if (b.dataset.w) show(b.dataset.w); });
+$('cw').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.root) showRoot(b.dataset.root); else if (b.dataset.w) show(b.dataset.w); });
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith('root-')) { const id = h.slice(5); if (curR?.r.id !== id || mode !== 'root') showRoot(ROOTS.some(r => r.id === id) ? id : 'es'); }
-  else if (h && BY.has(h)) { if (h !== cur?.w || mode !== 'word') show(h, true); }
+  else if (h && BY.has(h)) { if (h !== cur?.w || mode !== 'word') show(h); }
 }
 window.addEventListener('hashchange', route);
-
-const ro = new ResizeObserver(() => { const w = fig.clientWidth, h = fig.clientHeight; if (w === W && h === H) return; size(); if (cur || curR) { fit(false); draw(); } });
+const ro = new ResizeObserver(() => { const w = fig.clientWidth, h = fig.clientHeight; if (w === W && h === H) return; size(); if (scene) { LBL.clear(); fit(false); draw(); } });
 
 Promise.all(['data/land.json', 'data/languages.json', 'data/words.json', 'data/roots.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([topo, langs, words, roots]) => {
     land = topojson.feature(topo, topo.objects.land);
     LANG = langs; WORDS = words; ROOTS = roots; words.forEach(w => BY.set(w.w, w));
-    mode = ''; setMode('word', true);
+    setMode('word', true);
     $('load').remove();
-    svg.insert('defs', ':first-child').html(`<radialGradient id="soft"><stop offset="0" stop-color="var(--root)" stop-opacity=".28"/><stop offset="1" stop-color="var(--root)" stop-opacity="0"/></radialGradient><radialGradient id="softb"><stop offset="0" stop-color="var(--bor)" stop-opacity=".22"/><stop offset="1" stop-color="var(--bor)" stop-opacity="0"/></radialGradient>`);
+    svg.insert('defs', ':first-child').html(`<radialGradient id="soft"><stop offset="0" stop-color="var(--root)" stop-opacity=".26"/><stop offset="1" stop-color="var(--root)" stop-opacity="0"/></radialGradient><radialGradient id="glow"><stop offset="0" stop-color="var(--tip)" stop-opacity=".45"/><stop offset="1" stop-color="var(--tip)" stop-opacity="0"/></radialGradient>`);
     size(); ro.observe(fig);
     const h = decodeURIComponent(location.hash.slice(1));
-    if (h.startsWith('root-') || (h && BY.has(h))) route(); else show('tea', true);
+    if (h.startsWith('root-') || (h && BY.has(h))) route(); else show('tea');
   })
   .catch(err => { $('load').textContent = 'The word data could not be loaded. Try reloading the page.'; console.error(err); });
 }
