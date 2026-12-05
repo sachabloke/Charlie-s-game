@@ -102,6 +102,10 @@ mark.hl{background:none;font-weight:700}
 .enw button:hover{border-color:var(--ink)}
 .rootlink{margin-top:16px;width:100%;min-height:44px;border:0;border-radius:10px;background:var(--root);color:var(--bg);font-weight:600;cursor:pointer;padding:10px 14px;text-align:left}
 .legend .snd{font-weight:700;color:var(--tip)}
+.stops .sy{font:italic 500 15px Newsreader,Georgia,serif;color:var(--tip);margin-left:8px;white-space:nowrap}
+.stops .ex{font-size:12.5px;color:var(--mute)}
+.stops .nat{font-size:14px;margin-right:6px}
+.stops .ipa{font-family:"Noto Sans","Segoe UI",system-ui,sans-serif}
 .say,.sayw{border:0;background:none;color:var(--mute);cursor:pointer;padding:0;width:32px;height:32px;display:inline-grid;place-items:center;vertical-align:-6px;margin-left:2px;border-radius:8px}
 .say:hover,.sayw:hover{color:var(--tip);background:var(--chip)}
 .say svg{width:18px;height:18px;fill:currentColor}
@@ -157,7 +161,7 @@ mark.hl{background:none;font-weight:700}
    <p class="note" id="note"></p>
    <ol class="stops" id="stops"></ol>
    <div id="cw"></div>
-   <p class="src">Routes come from <a href="https://en.wiktionary.org/">Wiktionary</a> (via kaikki.org). Places and dates are approximate: a language is drawn where it was mainly spoken, and the oldest, reconstructed languages (marked *) appear as soft areas. Starred words and all 20 roots have been checked by hand. Pronunciations use your device’s own voices, so only living languages can be heard; Latin is read approximately by an Italian voice.</p>
+   <p class="src">Routes come from <a href="https://en.wiktionary.org/">Wiktionary</a> (via kaikki.org). Places and dates are approximate: a language is drawn where it was mainly spoken, and the oldest, reconstructed languages (marked *) appear as soft areas. Starred words and all 20 roots have been checked by hand. Sound-spellings and IPA are best estimates made with Gemini; for ancient and reconstructed languages nobody knows the exact sound. Where there is no recording, your device’s own voice is used for living languages.</p>
   </aside>
  </main>
 </div>
@@ -174,7 +178,7 @@ const norm = s => String(s || '').replace(/[*\-()\s]/g, '').toLowerCase();
 const svg = d3.select('#map'), fig = $('fig');
 const gMap = svg.append('g'), gTop = svg.append('g');
 let W = 0, H = 0, proj, path, land, WORDS = [], BY = new Map(), LANG = {}, ROOTS = [];
-let mode = '', cur = null, curR = null, scene = null, T = 0, playing = false, follow = false, zt = d3.zoomIdentity;
+let SND = new Map(), AUD = new Map(), PACKS = {}, mode = '', cur = null, curR = null, scene = null, T = 0, playing = false, follow = false, zt = d3.zoomIdentity;
 
 // ---------- voices: the device's own speech voices, free and offline ----------
 const VOICE = { en:'en-GB', de:'de-DE', nl:'nl-NL', sv:'sv-SE', da:'da-DK', no:'nb-NO', nb:'nb-NO', nn:'nb-NO', is:'is-IS', fr:'fr-FR', 'fr-CA':'fr-CA',
@@ -193,15 +197,37 @@ function voiceFor(l) {
   return voices.find(v => v.lang.toLowerCase().replace('_', '-') === lo) || voices.find(v => v.lang.toLowerCase().startsWith(base)) || null;
 }
 function say(n) {
+  if (playClip(n)) return;
   const v = voiceFor(n.l); if (!v) { $('msg').textContent = `This device has no ${LANG[n.l][0]} voice.`; return; }
   try {
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(String(n.f).replace(/^\*/, '').split(',')[0].trim());
+    const u = new SpeechSynthesisUtterance(String(n.rf || n.f).replace(/^\*/, '').split(',')[0].trim());
     u.voice = v; u.lang = v.lang; u.rate = .8; synth.speak(u);
   } catch (e) { $('msg').textContent = 'Speech is not available here.'; }
 }
-function markSay() { document.querySelectorAll('.say').forEach(b => { const n = scene && scene.nodes[+b.dataset.i]; b.hidden = !(n && voiceFor(n.l)); }); }
+function markSay() { document.querySelectorAll('.say').forEach(b => { const n = scene && scene.nodes[+b.dataset.i]; b.hidden = !(n && canSay(n)); }); }
 const SPK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z"/><path d="M13 6.5a5 5 0 0 1 0 7M15.5 4a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+// ---------- sounds: easy spellings, IPA and Gemini recordings ----------
+const sk = (l, f, t) => l + '|' + (f || '') + '|' + (t || '');
+function withSnd(n) {
+  const s = SND.get(sk(n.l, n.rf, n.rt)); n.s = s;
+  const star = String(n.rf || '').startsWith('*');
+  n.roman = s && s[0] ? (star && !s[0].startsWith('*') ? '*' : '') + s[0] : (n.rt || n.rf || '—');
+  n.native = n.rf && n.rf !== n.roman && n.rf.replace(/^\*/, '') !== n.roman.replace(/^\*/, '') ? n.rf : '';
+  n.ipa = s ? s[1] : ''; n.say = s ? s[2] : '';
+  return n;
+}
+let audioEl = null;
+function playClip(n) {
+  const src = AUD.get(sk(n.l, n.rf, n.rt)); if (!src) return false;
+  try { audioEl?.pause(); synth?.cancel(); audioEl = new Audio(src); audioEl.play().catch(() => {}); return true; } catch (e) { return false; }
+}
+const canSay = n => AUD.has(sk(n.l, n.rf, n.rt)) || !!voiceFor(n.l);
+function loadPack(id) {
+  const f = PACKS[id]; if (!f) return Promise.resolve();
+  return fetch('audio/' + f).then(r => r.ok ? r.json() : {}).then(d => { for (const k in d) AUD.set(k, 'data:audio/mpeg;base64,' + d[k]); markSay(); }).catch(() => {});
+}
 
 // ---------- map ----------
 const zoom = d3.zoom().scaleExtent([1, 14]).on('zoom', e => { zt = e.transform; gMap.attr('transform', zt); if (e.sourceEvent) follow = false; draw(); });
@@ -260,23 +286,25 @@ const age = y => (y2s(T) - y2s(y)) * Math.max(1, stopsT.length - 1); // in "stop
 
 // ---------- one scene shape for both modes ----------
 function sceneWord(r) {
-  const last = r.n.length - 1, nodes = r.n.map((n, i) => ({ key: 'n' + i, l: n[0], f: n[1] || n[2] || '—', t: n[2], y: n[3], par: i < last ? i + 1 : -1,
+  const last = r.n.length - 1, nodes = r.n.map((n, i) => ({ key: 'n' + i, l: n[0], rf: n[1], rt: n[2], f: n[1] || n[2] || '—', t: n[2], y: n[3], par: i < last ? i + 1 : -1,
     kind: i < last && r.n[i + 1][4] === 'bor' ? 'bor' : 'inh', w0: 2 + 6 * (i + 1) / last, w1: 2 + 6 * i / last, bend: .16, main: 1 }));
   r.c.forEach(([l, f, at], j) => {
     if (!LANG[l] || !nodes[at]) return;
     const y0 = nodes[at].y, y = Math.max(Math.min(LANG[l][4] ?? 1800, nodes[0].y), y0 + 100);
-    nodes.push({ key: 'c' + j, l, f, t: '', y, par: at, kind: 'cous', bend: -.18, cous: 1 });
+    nodes.push({ key: 'c' + j, l, rf: f, rt: '', f, t: '', y, par: at, kind: 'cous', bend: -.18, cous: 1 });
   });
+  nodes.forEach(withSnd);
   return { nodes, order: r.n.map((n, i) => i).reverse() };
 }
 function sceneRoot(r) {
   const WID = [9, 5.5, 3.2, 2.2, 1.8];
-  const nodes = [{ key: 'r0', l: 'ine-pro', f: r.root, t: '', par: -1, hl: '', y: LANG['ine-pro'][4], d: 0, main: 1 }];
+  const nodes = [{ key: 'r0', l: 'ine-pro', rf: r.root, rt: '', f: r.root, t: '', par: -1, hl: '', y: LANG['ine-pro'][4], d: 0, main: 1 }];
   r.n.forEach(([l, f, t, par, hl], j) => {
     const pi = nodes.findIndex(n => n.l === par), pn = nodes[pi];
-    nodes.push({ key: 'r' + (j + 1), l, f, t, hl, par: pi, d: pn.d + 1, y: Math.max(LANG[l][4], pn.y + 150), bend: j % 2 ? .12 : -.12, kind: 'inh',
+    nodes.push({ key: 'r' + (j + 1), l, rf: f, rt: t, f, t, hl, par: pi, d: pn.d + 1, y: Math.max(LANG[l][4], pn.y + 150), bend: j % 2 ? .12 : -.12, kind: 'inh',
       w0: WID[Math.min(pn.d, 4)], w1: WID[Math.min(pn.d + 1, 4)], main: 1 });
   });
+  nodes.forEach(withSnd);
   return { nodes, order: nodes.map((n, i) => i).sort((a, b) => nodes[a].y - nodes[b].y) };
 }
 
@@ -341,7 +369,7 @@ function draw() {
     out.push(n.cous ? `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r)}" fill="var(--cous)"/>`
       : `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r)}" fill="${now ? 'var(--tip)' : n.key === 'r0' ? 'var(--root)' : 'var(--sea)'}" stroke="${now ? 'var(--sea)' : n.kind === 'bor' && N[n.par] ? 'var(--bor)' : 'var(--root)'}" stroke-width="2"/>`);
     if (curR && W < 600 && !(now || i === 0 || n.l === 'en')) return;
-    lab.push({ key: n.key, p, f: n.t && curR ? n.t : n.f, hl: n.hl, l: LANG[n.l][0], now, c: n.cous, y: n.y, al: clamp(age(n.y) / .45) });
+    lab.push({ key: n.key, p, f: n.roman, hl: n.hl, l: LANG[n.l][0] + (n.say ? ' · ' + n.say : ''), now, c: n.cous, y: n.y, al: clamp(age(n.y) / .45) });
   });
   let moving = false;
   layout(lab).forEach(({ o, dx, dy }) => {
@@ -356,7 +384,7 @@ function draw() {
   if (moving && !playing && !settle) settle = requestAnimationFrame(() => { settle = 0; draw(); });
   $('stops').querySelectorAll('li').forEach(li => { const i = +li.dataset.i; li.classList.toggle('on', T >= N[i].y); li.classList.toggle('cur', i === newest); });
   $('yr').textContent = fmtY(yearOf(T));
-  if (speakOn && playing && newest >= 0 && N[newest].key !== lastSaid) { lastSaid = N[newest].key; if (voiceFor(N[newest].l)) say(N[newest]); }
+  if (speakOn && playing && newest >= 0 && N[newest].key !== lastSaid) { lastSaid = N[newest].key; if (canSay(N[newest])) say(N[newest]); }
 }
 
 // ---------- camera ----------
@@ -388,14 +416,16 @@ function stopsHTML() {
     const n = N[i], pn = N[n.par];
     const ln = curR ? `${esc(LANG[n.l][0])}${pn ? ` · from ${esc(LANG[pn.l][0])}` : ' · the root'}`
       : `${esc(LANG[n.l][0])}${N[i - 1] && N[i - 1].kind === 'bor' ? ' · <b>borrowed from here</b>' : ''}`;
-    const sayb = `<button type="button" class="say" data-i="${i}" hidden aria-label="Hear ${esc(LANG[n.l][0])} ${esc(n.f)}${APPROX[n.l] ? ' (approximate)' : ''}" title="${APPROX[n.l] ? 'Approximate: read by an Italian voice' : 'Hear it'}">${SPK}</button>`;
-    return `<li data-i="${i}"><span class="yr">${fmtY(yearOf(n.y))}</span><span class="dot${!curR && cur.n[i] && cur.n[i][4] === 'bor' ? ' b' : ''}"></span><span class="st"><span class="fm">${hiHTML(n.f, !n.t || !curR ? n.hl : '')}${n.t ? `<em>${hiHTML(n.t, curR ? n.hl : '')}</em>` : ''}</span>${sayb}<br><span class="ln">${ln}</span></span></li>`;
+    const sayb = `<button type="button" class="say" data-i="${i}" hidden aria-label="Hear ${esc(LANG[n.l][0])} ${esc(n.roman)}" title="Hear it">${SPK}</button>`;
+    const extra = [n.native ? `<span class="nat">${esc(n.native)}</span>` : '', n.ipa ? `<span class="ipa">/${esc(n.ipa)}/</span>` : ''].filter(Boolean).join(' ');
+    return `<li data-i="${i}"><span class="yr">${fmtY(yearOf(n.y))}</span><span class="dot${!curR && cur.n[i] && cur.n[i][4] === 'bor' ? ' b' : ''}"></span><span class="st"><span class="fm">${hiHTML(n.roman, n.hl)}</span>${n.say ? `<span class="sy">${esc(n.say)}</span>` : ''}${sayb}<br><span class="ln">${ln}</span>${extra ? `<br><span class="ex">${extra}</span>` : ''}</span></li>`;
   }).join('');
 }
 function start() {
   stopsT = [...new Set(scene.nodes.map(n => n.y))].sort((a, b) => a - b);
   LBL.clear(); lastSaid = '';
   $('stops').innerHTML = stopsHTML(); markSay();
+  loadPack(curR ? 'r-' + curR.r.id : 'w-' + cur.w);
   $('ticks').innerHTML = stopsT.map(y => `<span style="left:${(y2s(y) * 100).toFixed(2)}%"></span>`).join('');
   T = stopsT[0]; $('t').value = 0;
   svg.interrupt().transition().duration(900).ease(d3.easeCubicInOut).call(zoom.transform, toT(view(reached(), 4.5)));
@@ -480,7 +510,7 @@ $('stops').onclick = e => {
   const li = e.target.closest('li'); if (!li) return;
   stop(); T = scene.nodes[+li.dataset.i].y; $('t').value = Math.round(y2s(T) * 1000); draw();
 };
-$('sayw').onclick = () => cur && say({ l: 'en', f: cur.w });
+$('sayw').onclick = () => scene && say(scene.nodes[0]);
 $('voice').onclick = () => {
   speakOn = !speakOn; $('voice').setAttribute('aria-pressed', speakOn);
   if (speakOn && !voices.length) $('msg').textContent = 'This device has no speech voices, so words cannot be read aloud.';
@@ -508,6 +538,12 @@ function route() {
 window.addEventListener('hashchange', route);
 const ro = new ResizeObserver(() => { const w = fig.clientWidth, h = fig.clientHeight; if (w === W && h === H) return; size(); if (scene) { LBL.clear(); fit(false); draw(); } });
 
+const optional = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
+Promise.all([optional('data/sounds.json'), optional('audio/index.json')]).then(([snd, packs]) => {
+  if (snd) for (const k in snd) SND.set(k, snd[k]);
+  PACKS = packs || {};
+  if (scene) { scene.nodes.forEach(withSnd); $('stops').innerHTML = stopsHTML(); markSay(); loadPack(curR ? 'r-' + curR.r.id : 'w-' + cur.w); draw(); }
+});
 Promise.all(['data/land.json', 'data/languages.json', 'data/words.json', 'data/roots.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([topo, langs, words, roots]) => {
     land = topojson.feature(topo, topo.objects.land);
